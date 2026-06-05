@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>東京家族行 2026 · 7/25-8/1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🗼%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Hiragino Sans",sans-serif;background:#0f0f1e;color:#e8e8f0;overflow:hidden;font-size:15px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;border:none;cursor:pointer;background:none;color:inherit;font-size:inherit}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100dvh;height:100vh}
+header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:8px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #2a2a4a;flex-wrap:wrap}
+.title{font-size:15px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-badge{background:#22c55e;color:#fff;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+.now-badge::before{content:'●';font-size:8px}
+.tabs{display:flex;gap:4px;padding:6px 8px;background:#13132a;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #2a2a4a}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;white-space:nowrap;background:#1f1f3a;border:2px solid transparent;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:54px;line-height:1.1}
+.tab .tab-num{font-size:13px}
+.tab .tab-date{font-size:10px;opacity:.7}
+.tab.active{background:var(--c);border-color:#fff;color:#fff;box-shadow:0 0 12px var(--c)}
+.tab.today{outline:2px solid #22c55e;outline-offset:1px}
+main{position:relative;overflow:hidden;display:grid}
+@media(min-width:900px){main{grid-template-columns:380px 1fr}}
+@media(max-width:899px){main{grid-template-rows:42vh 1fr}}
+#map{width:100%;height:100%;background:#1a1a2e;z-index:1}
+.leaflet-container{background:#1a1a2e !important;font-family:inherit}
+.leaflet-popup-content-wrapper{background:#1f1f3a;color:#e8e8f0;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.leaflet-popup-tip{background:#1f1f3a}
+.leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.4}
+.leaflet-control-zoom a{background:#1f1f3a !important;color:#e8e8f0 !important;border:1px solid #2a2a4a !important}
+.leaflet-control-attribution{background:rgba(15,15,30,.8) !important;color:#888 !important;font-size:10px !important}
+.leaflet-control-attribution a{color:#aaa !important}
+.timeline{background:#13132a;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:80px}
+@media(min-width:900px){.timeline{order:-1;border-right:1px solid #2a2a4a}}
+.day-header{padding:14px 14px 8px;position:sticky;top:0;background:linear-gradient(180deg,#13132a 80%,transparent);z-index:5}
+.day-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.day-title .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.day-sub{font-size:12px;opacity:.65;margin-top:2px}
+.next-up{margin:8px 14px 0;padding:10px 12px;background:linear-gradient(135deg,rgba(34,197,94,.15),rgba(34,197,94,.05));border-left:3px solid #22c55e;border-radius:8px;font-size:12px;display:none}
+.next-up.show{display:block}
+.next-up .lbl{font-size:10px;font-weight:700;color:#22c55e;letter-spacing:.5px;text-transform:uppercase}
+.next-up .nm{font-weight:600;margin-top:2px;font-size:13px}
+.next-up .tm{font-size:11px;opacity:.7;margin-top:2px}
+.block{margin:12px 8px;border-radius:10px;overflow:hidden;background:#1a1a35;border:1px solid #25254a}
+.block-head{padding:8px 12px;background:rgba(255,255,255,.03);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;border-bottom:1px solid #25254a}
+.block-head .icn{font-size:15px}
+.block-head .tm{margin-left:auto;font-size:11px;opacity:.6;font-weight:500}
+.block.current .block-head{background:rgba(34,197,94,.12);color:#86efac}
+.stop{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .12s;display:flex;gap:9px;align-items:flex-start}
+.stop:last-child{border-bottom:none}
+.stop:hover,.stop:active{background:rgba(255,255,255,.04)}
+.stop.selected{background:rgba(99,102,241,.18);box-shadow:inset 3px 0 0 #6366f1}
+.stop.now{background:rgba(34,197,94,.12);box-shadow:inset 3px 0 0 #22c55e}
+.stop-ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.stop.high .stop-ico{background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 0 12px #fbbf24}
+.stop-body{flex:1;min-width:0}
+.stop-name{font-size:13px;font-weight:600;line-height:1.3}
+.stop.high .stop-name::after{content:' ★';color:#fbbf24}
+.stop-meta{font-size:11px;opacity:.6;margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.stop-meta .rank{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:3px;font-weight:600}
+.modal{position:fixed;inset:0;z-index:1000;display:none;background:rgba(0,0,0,.7);align-items:flex-end;justify-content:center;animation:fadein .2s}
+.modal.open{display:flex}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media(min-width:900px){.modal{align-items:center}}
+.modal-card{background:#1a1a35;border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;animation:slideup .25s cubic-bezier(.4,0,.2,1)}
+@media(min-width:900px){.modal-card{border-radius:16px;max-height:80vh}}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-head{padding:14px 16px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid #25254a;background:#1f1f3a}
+.modal-head .ico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--c);flex-shrink:0}
+.modal-head .info{flex:1;min-width:0}
+.modal-head h3{margin:0;font-size:15px;font-weight:700;line-height:1.3}
+.modal-head .sub{font-size:11px;opacity:.6;margin-top:3px}
+.modal-close{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-body{padding:14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:13px;line-height:1.6;white-space:pre-wrap;color:#d0d0e0}
+.modal-actions{padding:10px 16px;display:flex;gap:8px;border-top:1px solid #25254a;background:#1f1f3a}
+.btn{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;background:#6366f1;color:#fff;flex:1;text-align:center}
+.btn.sec{background:rgba(255,255,255,.08)}
+.marker-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;background:var(--c);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.marker-pin span{transform:rotate(45deg);font-size:14px}
+.marker-pin.high{background:linear-gradient(135deg,#fbbf24,#f59e0b);width:38px;height:38px;font-size:16px;border-color:#fff}
+.marker-pin.now{animation:nowpulse 1.5s infinite;border-color:#22c55e;border-width:4px}
+@keyframes nowpulse{0%,100%{box-shadow:0 2px 6px rgba(0,0,0,.5),0 0 0 0 rgba(34,197,94,.7)}50%{box-shadow:0 2px 6px rgba(0,0,0,.5),0 0 0 12px rgba(34,197,94,0)}}
+.fab{position:fixed;bottom:16px;right:16px;width:48px;height:48px;border-radius:50%;background:#6366f1;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(99,102,241,.5);z-index:500}
+.legend{position:absolute;top:8px;right:8px;z-index:400;background:rgba(15,15,30,.85);backdrop-filter:blur(8px);padding:6px 9px;border-radius:8px;font-size:11px;display:flex;gap:8px;align-items:center;border:1px solid #2a2a4a}
+.legend .dot-l{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(15,15,30,.95);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:2000;display:none;border:1px solid #2a2a4a;backdrop-filter:blur(8px)}
+.toast.show{display:block;animation:fadein .2s}
+.offline-note{padding:8px 12px;background:rgba(251,191,36,.1);color:#fbbf24;font-size:11px;text-align:center;border-bottom:1px solid rgba(251,191,36,.2)}
+.offline-note.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="title">🗼 東京家族行 2026/07/25-08/01</span>
+    <span id="nowBadge" class="now-badge" style="display:none">--:--</span>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main>
+    <aside class="timeline" id="timeline"></aside>
+    <div id="map"></div>
+  </main>
+</div>
+<div id="legend" class="legend" style="display:none">
+  <span><span class="dot-l" style="background:#fbbf24"></span>亮點</span>
+  <span><span class="dot-l" style="background:#22c55e"></span>現在</span>
+</div>
+<div class="modal" id="modal"><div class="modal-card">
+  <div class="modal-head">
+    <div class="ico" id="mIco">📍</div>
+    <div class="info"><h3 id="mTitle"></h3><div class="sub" id="mSub"></div></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-body" id="mBody"></div>
+  <div class="modal-actions">
+    <button class="btn sec" onclick="closeModal()">關閉</button>
+    <button class="btn" id="mNavBtn">📍 在地圖中查看</button>
+  </div>
+</div></div>
+<div id="toast" class="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+// === 行程資料（依時序排列） ===
+const TRIP = {
+  start: '2026-07-25', end: '2026-08-01',
+  days: []
+};
+const ICON_MAP = {meal:'🍽️',attr:'📍',hotel:'🏨',transit:'🚇',high:'⭐',shop:'🛍️',shrine:'⛩️',tower:'🗼',sumo:'🤼',ride:'🎢',show:'🎆',air:'✈️',luggage:'📦',museum:'🔬',zoo:'🐼',library:'📚',art:'🎨'};
+// 資料注入點 - 各天會 push 到 TRIP.days
+</script>
+<script>
+// === Day 1 (2026/07/25 六) 抵達 + 上野 + 隅田川花火 ===
+TRIP.days.push({n:1,date:'2026-07-25',weekday:'六',title:'抵達 + 上野 + 隅田川花火',color:'#ef4444',blocks:[
+{time:'04:00-05:30',icon:'🛫',title:'桃園機場 出發',stops:[
+{name:'桃園機場T1 美食區',cat:'meal',rank:1,lat:25.0813,lng:121.2379,time:'04:00-05:30',desc:'推薦｜不用預約｜出發日最穩\n重點：1F 出境前美食街（鬍鬚張、品川蘭、八方雲集）\n家庭友善：高｜以快速吃飽不誤機為主'},
+{name:'桃機 便利商店/咖啡輕食',cat:'meal',rank:2,lat:25.0814,lng:121.2380,time:'04:00-05:30',desc:'推薦｜不用預約\n重點：7-11、星巴克、Mister Donut\n適用：小孩可先吃熟悉食物 降低登機前變數'}]},
+{time:'11:15',icon:'🛬',title:'抵達日本',stops:[
+{name:'成田國際機場 T1',cat:'air',high:true,lat:35.7647,lng:140.3864,time:'11:15',desc:'抵達時間：11:15\n動線：下機→入境審查→行李提領→海關→入境大廳\n建議備好：在留卡(免)/Visit Japan Web QR、申告單\n入境後：購買 Skyliner/N\'EX 車票'}]},
+{time:'12:00-13:30',icon:'🚆',title:'機場 → 上野/鶯谷',stops:[
+{name:'Skyliner / N\'EX 路線示意',cat:'transit',lat:35.7278,lng:139.7708,time:'12:00-13:30',desc:'選項A：京成 Skyliner\n  成田→日暮里 (約41分鐘) →山手線→鶯谷/上野 (3-5分鐘)\n  全票 2,580円；6歲以下免費\n\n選項B：JR N\'EX 成田特快\n  成田→東京站 (約60分鐘) →山手線→上野/鶯谷\n  全票 3,250円；JR Pass 適用\n\n四大兩小建議：Skyliner 更快；行李多則 N\'EX 較舒適'}]},
+{time:'12:00-15:00',icon:'🍱',title:'午餐 (依抵達時間擇一)',stops:[
+{name:'成田機場T1 餐廳區',cat:'meal',rank:1,lat:35.7719,lng:140.3929,time:'12:00-14:00',desc:'推薦｜不用預約\n位置：成田T1 4F/5F\n推薦：すし京辰、つるとんたん、和幸豬排\n適用：入境/行李慢、小孩餓壞了'},
+{name:'JR上野站 / ecute 上野',cat:'meal',rank:2,lat:35.7138,lng:139.7770,time:'13:30-15:00',desc:'推薦｜不用預約\n位置：JR上野站 3F/B1F\n推薦：ecute 上野（便當、輕食、和洋菓子）\n選擇多、可外帶帶回飯店'},
+{name:'鶯谷便利商店/飯店附近簡餐',cat:'meal',rank:3,lat:35.7216,lng:139.7788,time:'14:00-15:00',desc:'備案｜不用預約\n位置：鶯谷站周邊\n適用：第一天體力不穩、想先進房休息\n備註：先休息比排隊重要'}]},
+{time:'13:30-14:30',icon:'🏨',title:'入住飯店 / 寄放行李',stops:[
+{name:'Candeo Hotels Ueno Koen',cat:'hotel',high:true,lat:35.7208,lng:139.7785,time:'13:30-14:30',desc:'Day 1-4 入住\n地址：東京都台東區根岸 1-2-13\n交通：JR鶯谷站 北口步行約 3 分鐘\nCheck-in：15:00（13:30 前可先寄放）\n房型建議：家庭房或雙床房 x 2 (四大兩小)\n亮點：頂樓大浴場、上野公園步行15分\n備註：含早餐方案最方便'}]},
+{time:'14:30-17:00',icon:'🌳',title:'下午 上野公園散步',stops:[
+{name:'上野公園 (噴泉廣場/不忍池)',cat:'attr',lat:35.7147,lng:139.7733,time:'14:30-17:00',desc:'停留：1.5-2 小時｜免費\n動線：鶯谷→寬永寺→噴泉廣場→不忍池→動物園周邊\n小孩重點：噴泉廣場放電、不忍池划船 (700円/30分)\n注意：7月酷熱(30-35°C) 帶水/扇子/防曬'},
+{name:'阿美橫丁',cat:'attr',lat:35.7089,lng:139.7744,time:'16:00-17:00',desc:'停留：30-45 分鐘｜免費入內\n位置：JR上野～御徒町站高架橋下 約 400 公尺\n重點：海鮮、零食、藥妝、運動用品、章魚燒、烤串\n傍晚商家最熱鬧 (17:00 後)'}]},
+{time:'17:00-18:30',icon:'🍢',title:'晚餐 (花火前快速吃)',stops:[
+{name:'肉の大山 上野店',cat:'meal',rank:1,lat:35.7108,lng:139.7756,time:'17:00-18:30',desc:'推薦｜不用預約\n地址：台東区上野6-13-2\n營業：11:00-23:00\n重點：炸肉餅 220円、炸牛排、立食式快速\n注意：人多時用外帶 在阿美橫丁邊吃'},
+{name:'磯丸水産 上野店',cat:'meal',rank:2,lat:35.7105,lng:139.7754,time:'17:00-18:30',desc:'普通推薦｜可不用預約\n重點：海鮮丼、烤魚、刺身定食\n注意：店內桌位有限 6 人較難一桌'},
+{name:'阿美橫丁邊走邊吃',cat:'meal',rank:3,lat:35.7100,lng:139.7747,time:'17:00-18:30',desc:'推薦｜不用預約\n推薦攤位：志村商店、章魚燒みなとや、烤雞串\n家庭友善：高｜彈性最大\n花火日前不要排長隊餐廳！'}]},
+{time:'18:30-19:00',icon:'🚇',title:'移動至花火會場',stops:[
+{name:'淺草站 (花火主交通樞紐)',cat:'transit',lat:35.7108,lng:139.7975,time:'18:30-19:00',desc:'路線A：上野→銀座線→淺草 (5分鐘,180円)\n路線B：鶯谷→JR山手線→秋葉原→都營淺草線→淺草\n路線C：上野/鶯谷步行至吾妻橋 (25-30分鐘)\n注意：花火日 18:00 後車站人潮極多 提早出發\n出站：淺草4號出口→吾妻橋→隅田公園'}]},
+{time:'19:00-20:30',icon:'🎆',title:'隅田川花火大會',stops:[
+{name:'隅田公園 (第一會場主觀賞區)',cat:'show',high:true,lat:35.7128,lng:139.8005,time:'19:00-20:30',desc:'時間：19:00-20:30 (第一會場 19:00、第二會場 19:30)\n規模：約 20,000 發\n建議到場：17:00-18:00 佔位\n最佳位置：隅田公園東岸 (墨田區側) 河堤草地\n攜帶：野餐墊、扇子、毛巾、飲料、防蚊液\n雨天：小雨決行、荒天可能取消\n注意：93 萬人潮、廁所大排長龍、結束後車站擁擠'},
+{name:'吾妻橋 (淺草側備案觀賞點)',cat:'show',lat:35.7106,lng:139.7978,time:'19:00-20:30',desc:'位置：淺草站 4號出口出來即達\n特色：可同時看到晴空塔+花火\n缺點：人潮最擠、橋上禁止停留\n替代：EKIMISE 屋頂觀景台'}]},
+{time:'20:30-22:00',icon:'🌙',title:'返程回飯店',stops:[
+{name:'淺草站 → 上野/鶯谷',cat:'transit',lat:35.7138,lng:139.7775,time:'20:30-22:00',desc:'路線A：淺草→銀座線→上野→步行/JR→鶯谷\n路線B：計程車 (3000-4000円、會塞車)\n路線C：步行 30-40 分鐘 (小孩太累不建議)\n注意：花火結束後人潮極多 避開 20:30-21:30\n若小孩太累：可在 20:00 前提早離場'}]}
+]});
+</script>
+<script>
+// === Day 2 (2026/07/26 日) 淺草 + 晴空塔 + 銀座 ===
+TRIP.days.push({n:2,date:'2026-07-26',weekday:'日',title:'淺草 + 晴空塔 + 寶可夢 + 銀座文具',color:'#f97316',blocks:[
+{time:'07:30-08:30',icon:'🌅',title:'早餐',stops:[
+{name:'飯店早餐 / 鶯谷附近咖啡',cat:'meal',rank:1,lat:35.7208,lng:139.7785,time:'07:30-08:30',desc:'推薦｜依飯店規則\n推薦：Candeo Hotels 含早餐方案\n備案：鶯谷站附近 Doutor / Café Veloce'},
+{name:'Doutor 鶯谷/上野站周邊',cat:'meal',rank:2,lat:35.7216,lng:139.7788,time:'07:30-08:30',desc:'普通推薦｜不用預約\n營業：07:00-22:00\n重點：咖啡+三明治套餐 約 500円'},
+{name:'飯店附近便利商店',cat:'meal',rank:3,lat:35.7217,lng:139.7789,time:'07:30-08:30',desc:'推薦｜不用預約\n推薦：7-11 飯糰、Lawson 唐揚、Family Mart 三明治\n趕早出門首選'}]},
+{time:'08:30-09:00',icon:'🚇',title:'移動至淺草',stops:[
+{name:'鶯谷 → 淺草',cat:'transit',lat:35.7108,lng:139.7975,time:'08:30-09:00',desc:'路線A：上野→銀座線→淺草 (5分鐘,180円)\n路線B：鶯谷→JR→上野→銀座線→淺草 (12分鐘)\n建議：8:30 出發 9:00 抵達 雷門人潮較少'}]},
+{time:'09:00-11:30',icon:'☀️',title:'上午 淺草寺一帶',stops:[
+{name:'淺草寺 雷門 (風雷神門)',cat:'attr',high:true,lat:35.7114,lng:139.7967,time:'09:00-09:20',desc:'停留：15-20 分鐘｜免費\n重點：3.3 公尺大紅燈籠、左右風神雷神像\n拍照重點：燈籠底部龍雕、雷門匾額\n最佳時段：早上 9 點前人少\n注意：人很多 注意小孩走失'},
+{name:'仲見世通 商店街',cat:'shop',lat:35.7128,lng:139.7964,time:'09:20-10:00',desc:'停留：30-40 分鐘｜免費\n位置：雷門→寶藏門 約 250 公尺\n重點：人形燒、雷おこし、煎餅、和風小物\n小孩重點：抹茶霜淇淋、糖人偶、玩具雜貨\n注意：店家 9:30-10:00 才陸續開門'},
+{name:'淺草寺 本堂 + 五重塔',cat:'attr',lat:35.7147,lng:139.7967,time:'10:00-11:30',desc:'停留：30-40 分鐘｜免費\n重點：本堂參拜 (投零錢、拍手2次、許願)、抽籤 (100円)\n五重塔：本堂西側、必拍打卡點\n小孩重點：餵和平鴿、御守選購'}]},
+{time:'11:30-12:00',icon:'🚇',title:'淺草 → 晴空塔',stops:[
+{name:'淺草 → 押上(晴空塔前)',cat:'transit',lat:35.7110,lng:139.8060,time:'11:30-12:00',desc:'路線A：淺草→東武晴空塔線→東京晴空塔站 (3分鐘,150円)\n路線B：步行 約 20 分鐘 (穿越吾妻橋)\n路線C：水上巴士 (Himiko 未來感造型有趣)'}]},
+{time:'12:00-13:30',icon:'🍱',title:'午餐 (晴空塔 Solamachi)',stops:[
+{name:'東京ソラマチ Food Marche',cat:'meal',rank:1,lat:35.7101,lng:139.8107,time:'12:00-13:30',desc:'推薦｜不用預約\n位置：Solamachi 1F (West Yard)\n重點：超市+美食街+外帶熟食\n家庭友善：高｜四大兩小可各買各的\n備註：可外帶到 Solamachi 屋頂花園野餐'},
+{name:'トリトン 東京ソラマチ店',cat:'meal',rank:2,lat:35.7102,lng:139.8108,time:'12:00-13:30',desc:'推薦｜通常排隊\n位置：Solamachi 6F\n重點：北海道迴轉壽司、漁夫直送\n注意：熱門店 等候 30-60 分鐘'},
+{name:'六厘舎 東京ソラマチ店',cat:'meal',rank:3,lat:35.7102,lng:139.8108,time:'12:00-13:30',desc:'普通推薦｜通常排隊\n位置：Solamachi 6F\n重點：濃厚沾麵、人氣排隊店\n注意：小孩不一定吃得完'}]},
+{time:'13:30-15:00',icon:'🌤️',title:'下午 晴空塔',stops:[
+{name:'東京晴空塔 展望台',cat:'tower',high:true,lat:35.7101,lng:139.8108,time:'13:30-15:00',desc:'停留：1-1.5 小時｜需購票\n高度：350m (天望デッキ) + 450m (天望回廊)\n門票：天望デッキ 2,400/1,500 円\n  套票天望回廊+デッキ 3,500 円\n購票建議：官網提前預約\n小孩重點：透明地板、360 度展望\n時段建議：13:30 進場避開正午人潮'},
+{name:'Pokémon Center Skytree Town',cat:'shop',lat:35.7100,lng:139.8114,time:'14:00-15:00',desc:'停留：30-60 分鐘｜免費入內\n位置：Solamachi 4F East Yard\n營業：10:00-21:00\n重點：寶可夢周邊、限定商品、皮卡丘合影\n注意：先設預算上限 (容易失控)'}]},
+{time:'14:00-16:00',icon:'☕',title:'下午茶 (擇一)',stops:[
+{name:'Pokémon Cafe TOKYO 日本橋',cat:'meal',rank:1,high:true,lat:35.6813,lng:139.7740,time:'14:00-16:00',desc:'強烈推薦｜必須搶預約\n地址：日本橋 高島屋S.C.東館 5F\n預約：官網提前 31 日 21:00 開放、瞬殺\n重點：寶可夢造型餐點、皮卡丘合影\n交通：晴空塔→押上→都營淺草線→日本橋 (12分鐘)\n注意：用餐 90 分鐘制'},
+{name:'Pikachu Sweets by Pokémon Cafe 池袋',cat:'meal',rank:2,lat:35.7295,lng:139.7188,time:'14:00-16:00',desc:'備案｜不用或依現場\n地址：池袋 Sunshine City Alpa 1F\n重點：皮卡丘甜點、外帶或內用\n備註：若 Pokémon Cafe 沒訂到 可用甜點補主題感\n時序提醒：較適合 7/28 池袋日順路'}]},
+{time:'16:00-16:30',icon:'🚇',title:'移動至銀座',stops:[
+{name:'日本橋/晴空塔 → 銀座',cat:'transit',lat:35.6740,lng:139.7670,time:'16:00-16:30',desc:'從日本橋：銀座線→銀座站 (3分鐘,180円)\n從晴空塔：押上→都營淺草線→東銀座 (15分鐘,220円)\n銀座下車：A13 出口直通伊東屋'}]},
+{time:'16:30-18:00',icon:'🛍️',title:'傍晚 銀座文具',stops:[
+{name:'銀座伊東屋 G.Itoya (本店)',cat:'shop',high:true,lat:35.6722,lng:139.7670,time:'16:30-18:00',desc:'停留：1-1.5 小時｜免費\n地址：中央區銀座 2-7-15\n營業：10:00-20:00 (週日至 19:00)\n重點：12 層樓文具百貨、紅色迴紋針招牌\n樓層：B1 信封卡片｜1F 暢銷｜4F 設計筆記本｜7F 旅行文具｜11F CAFE STYLO\n鄰近：K.Itoya 副館 (200m 更便宜)'}]},
+{time:'18:00-20:00',icon:'🍽️',title:'晚餐',stops:[
+{name:'つるとんたん 銀座店',cat:'meal',rank:1,lat:35.6698,lng:139.7622,time:'18:00-20:00',desc:'推薦｜可查預約\n地址：中央區銀座 6-3-17\n營業：11:00-23:00\n重點：超大碗烏龍麵、可選麵量\n價位：1,200-2,000円/碗\n預約建議：建議線上預約'},
+{name:'銀座ライオン 銀座七丁目店',cat:'meal',rank:2,lat:35.6683,lng:139.7617,time:'18:00-20:00',desc:'普通推薦｜可查預約\n地址：中央區銀座 7-9-20\n營業：11:30-23:00\n重點：日本最老啤酒餐廳 (1934)、洋食料理、國家有形文化財'},
+{name:'大戶屋 上野周邊',cat:'meal',rank:3,lat:35.7138,lng:139.7770,time:'18:00-20:00',desc:'推薦｜不用預約\n位置：上野/鶯谷附近多家分店\n重點：和食定食、健康均衡\n適用：小孩累了直接回上野吃'}]},
+{time:'20:00-21:00',icon:'🌙',title:'返回飯店',stops:[
+{name:'銀座 → 上野/鶯谷',cat:'transit',lat:35.7208,lng:139.7785,time:'20:00-21:00',desc:'路線A：銀座→銀座線→上野→步行/JR→鶯谷 (15分鐘)\n路線B：銀座→JR山手線 (新橋轉) →上野/鶯谷 (20分鐘)\n小孩太累：計程車 (約2500-3000円)'}]}
+]});
+</script>
+<script>
+// === Day 3 (2026/07/27 一) 明治神宮 + 澀谷 + 東京鐵塔 ===
+TRIP.days.push({n:3,date:'2026-07-27',weekday:'一',title:'明治神宮 + 澀谷 + 東京鐵塔',color:'#facc15',blocks:[
+{time:'07:30-08:30',icon:'🌅',title:'早餐',stops:[
+{name:'飯店早餐 / 鶯谷附近咖啡',cat:'meal',rank:1,lat:35.7208,lng:139.7785,time:'07:30-08:30',desc:'推薦｜依飯店規則\n今天移動較多 先吃飽最穩｜避免到原宿再找早餐'},
+{name:'飯店附近便利商店',cat:'meal',rank:2,lat:35.7217,lng:139.7789,time:'07:30-08:30',desc:'推薦｜不用預約\n速度最快 可帶上車｜親子行程備案首選'}]},
+{time:'08:30-09:30',icon:'🚇',title:'鶯谷 → 原宿',stops:[
+{name:'鶯谷/上野 → 原宿',cat:'transit',lat:35.6706,lng:139.7022,time:'08:30-09:30',desc:'路線：JR山手線 鶯谷→原宿 (順時針 27分鐘,200円)\n出口：原宿站 表參道口 / 明治神宮口\n注意：山手線假日早上不擠 但仍有通勤人潮'}]},
+{time:'09:30-11:30',icon:'⛩️',title:'上午 明治神宮',stops:[
+{name:'明治神宮 大鳥居 / 南參道',cat:'shrine',lat:35.6730,lng:139.7005,time:'09:30-09:45',desc:'停留：10-15 分鐘\n位置：原宿站 明治神宮口 出來即達\n重點：日本最大木製鳥居 (12m)、參道兩側森林\n氛圍：都市中綠洲、夏天涼爽\n注意：穿好走的鞋 (碎石路)'},
+{name:'明治神宮 御本殿',cat:'shrine',high:true,lat:35.6764,lng:139.6994,time:'09:45-10:30',desc:'停留：30-45 分鐘｜免費\n重點：本殿參拜 (兩拜兩拍手一拜)、御守 1000円、繪馬 500円\n小孩重點：手水舍洗手儀式、夫婦楠 (許願樹)\n最佳時段：09:30-11:00 前人少\n注意：本殿不可拍照'},
+{name:'明治神宮御苑 (清正井) [可選]',cat:'shrine',lat:35.6778,lng:139.7003,time:'10:30-11:30',desc:'停留：30-45 分鐘｜入苑料 500円\n重點：日本最有名能量景點之一、清正井湧泉\n夏季：花菖蒲園 (6月中-7月初) 7/27 已過花期\n建議：若時間不夠可跳過'}]},
+{time:'11:30',icon:'🚇',title:'原宿 → 澀谷',stops:[
+{name:'原宿 → 澀谷',cat:'transit',lat:35.6650,lng:139.7017,time:'11:30-11:35',desc:'路線A：JR山手線 原宿→澀谷 (2分鐘,150円)\n路線B：步行 表參道→澀谷 (25分鐘 順路逛街)\n小孩太累：直接搭山手線'}]},
+{time:'11:30-13:00',icon:'🍱',title:'午餐',stops:[
+{name:'とんかつ まい泉 青山本店',cat:'meal',rank:1,lat:35.6675,lng:139.7117,time:'11:30-13:00',desc:'推薦｜建議查預約\n地址：港區南青山 4-8-5\n營業：11:00-22:00\n重點：超軟嫩炸豬排三明治發源店\n注意：尖峰排隊 30-60 分鐘'},
+{name:'魚べい 渋谷道玄坂店',cat:'meal',rank:2,lat:35.6595,lng:139.6984,time:'11:30-13:00',desc:'推薦｜不用預約或現場\n地址：澀谷區道玄坂 2-29-11\n營業：11:00-23:00\n重點：藏壽司系列、平價迴轉壽司 100円起\n家庭友善：高｜小孩互動感強'},
+{name:'原宿餃子樓',cat:'meal',rank:3,lat:35.6671,lng:139.7056,time:'11:30-13:00',desc:'普通推薦｜通常排隊\n地址：澀谷區神宮前 6-2-4\n重點：人氣煎餃 (290円/6個)、煮餃、便宜啤酒\n注意：6 人排隊與座位不穩'}]},
+{time:'13:00-13:30',icon:'🐕',title:'忠犬八公與澀谷十字路口',stops:[
+{name:'忠犬八公像',cat:'attr',high:true,lat:35.6590,lng:139.7006,time:'13:00-13:20',desc:'停留：15-20 分鐘｜免費\n位置：JR澀谷站 八公口 出來即達\n重點：1934 年立像、超人氣打卡點\n注意：超多人排隊拍照'},
+{name:'澀谷十字路口',cat:'attr',lat:35.6595,lng:139.7006,time:'13:20-13:30',desc:'停留：10-15 分鐘｜免費\n位置：八公像對面\n重點：全世界最有名十字路口、每次綠燈約 3,000 人通過\n拍照重點：上方天橋 / 對面星巴克 2F 看全景'}]},
+{time:'13:30-15:30',icon:'🎵',title:'Tower Records 澀谷店',stops:[
+{name:'Tower Records 澀谷店 (旗艦店)',cat:'shop',lat:35.6614,lng:139.6986,time:'13:30-15:30',desc:'停留：1-1.5 小時｜免費\n地址：澀谷區神南 1-22-14\n營業：11:00-22:00\n重點：9 層樓音樂百貨、世界最大唱片行之一\n樓層：1F J-POP｜2F 動漫/聲優｜3F 偶像｜6F 黑膠｜7F 古典\n備案：澀谷 PARCO B2 任天堂/寶可夢/卡比中心 (小孩會更愛)'}]},
+{time:'15:30-16:00',icon:'🚇',title:'澀谷 → 東京鐵塔',stops:[
+{name:'澀谷 → 赤羽橋/神谷町',cat:'transit',lat:35.6590,lng:139.7450,time:'15:30-16:00',desc:'路線A：澀谷→都營大江戶線→赤羽橋 (12分鐘,220円, 步行5分)\n路線B：澀谷→日比谷線→神谷町 (14分鐘, 步行7分)\n路線C：澀谷計程車 (1500円, 15分鐘) 6人需2台'}]},
+{time:'16:00-18:00',icon:'🌆',title:'傍晚 東京鐵塔',stops:[
+{name:'東京鐵塔 Tokyo Tower',cat:'tower',high:true,lat:35.6586,lng:139.7456,time:'16:00-18:00',desc:'停留：1.5-2 小時｜需購票\n高度：150m (Main Deck) + 250m (Top Deck Tour)\n門票：Main Deck 1,500/900円\n  Top Deck Tour 3,300/2,200円\n時段：07/27 日落約 18:50 — 17:30-18:30 看夕陽夜景最美\n小孩重點：透明地板 (Look Down Window)\n備註：建議官網提前購票'},
+{name:'FOOT TOWN (鐵塔下方商場)',cat:'shop',lat:35.6584,lng:139.7453,time:'16:00-17:00',desc:'停留：30-45 分鐘｜免費入內\n重點：紀念品店、餐廳、水族館\n小孩重點：FOOT TOWN 3F 水族館 (1,200円)、ONE PIECE 主題店'},
+{name:'RED° Tokyo Tower (VR/電競)',cat:'attr',lat:35.6585,lng:139.7453,time:'16:00-18:00',desc:'停留：1-2 小時｜需購票 (3,500円/2H 起)\n位置：FOOT TOWN 3F-5F\n重點：VR、電競、體感遊戲、魷魚遊戲體驗\n小孩重點：身高/年齡限制、適合 10 歲以上\n備註：時間不夠可跳過'}]},
+{time:'18:00-20:00',icon:'🍽️',title:'晚餐',stops:[
+{name:'東京鐵塔 FootTown 餐飲區',cat:'meal',rank:1,lat:35.6586,lng:139.7454,time:'18:00-20:00',desc:'推薦｜不用預約\n位置：FOOT TOWN 1F/2F\n重點：迷你水族館旁咖啡、麵食、洋食\n家庭友善：高｜看完塔直接吃最省體力\n備註：美食記憶點普通 但勝在方便'},
+{name:'とうふ屋うかい',cat:'meal',rank:2,lat:35.6574,lng:139.7454,time:'18:00-20:00',desc:'推薦但偏正式｜必須預約\n地址：港區芝公園 4-4-13 (鐵塔旁)\n重點：日式庭園、豆腐懷石、夜景絕佳\n價位：晚餐 6,500-12,000円/人\n家庭友善：中｜環境漂亮 大人會喜歡'},
+{name:'牛かつ もと村 澀谷道玄坂店',cat:'meal',rank:3,lat:35.6592,lng:139.6979,time:'18:00-20:00',desc:'普通推薦｜通常排隊\n地址：澀谷區道玄坂 2-22-12 (回澀谷再吃)\n重點：60 秒炸牛排+石燒、原行程指定\n注意：需從鐵塔回澀谷 (15分鐘)'}]},
+{time:'20:00-21:00',icon:'🌙',title:'返回飯店',stops:[
+{name:'鐵塔/澀谷 → 上野/鶯谷',cat:'transit',lat:35.7208,lng:139.7785,time:'20:00-21:00',desc:'從赤羽橋：大江戶線→上野御徒町→步行 (25分鐘,280円)\n從神谷町：日比谷線→上野→步行/JR (25分鐘,200円)\n從澀谷：JR山手線→鶯谷 (27分鐘,200円)\n小孩太累：計程車 3,000-4,500円'}]}
+]});
+</script>
+<script>
+// === Day 4 (2026/07/28 二) 哈利波特影城 + 池袋寶可夢 ===
+TRIP.days.push({n:4,date:'2026-07-28',weekday:'二',title:'哈利波特影城 + 池袋寶可夢 + 扭蛋',color:'#22c55e',blocks:[
+{time:'07:00-08:00',icon:'🌅',title:'早餐 (早場日)',stops:[
+{name:'飯店早餐 / 外帶早餐',cat:'meal',rank:1,lat:35.7208,lng:139.7785,time:'07:00-08:00',desc:'推薦｜依飯店規則\n早場日不要到池袋才找吃的｜先吃或帶飯糰\n今天早場 8:30-9:00 入影城 必須提早出門'},
+{name:'飯店附近便利商店',cat:'meal',rank:2,lat:35.7217,lng:139.7789,time:'07:00-08:00',desc:'推薦｜不用預約\n最省時間｜搭車途中可補小點'}]},
+{time:'08:00-09:00',icon:'🚇',title:'鶯谷 → 哈利波特影城',stops:[
+{name:'鶯谷 → 豐島園 (影城)',cat:'transit',lat:35.7410,lng:139.6475,time:'08:00-09:00',desc:'路線A：JR山手線 鶯谷→池袋 (13分鐘) →西武池袋/豐島線→豐島園 (15分鐘, 共30-40分鐘)\n路線B：上野→銀座線→永田町→有樂町線→練馬→豐島線→豐島園 (較複雜不推薦)\n建議：8:00 出發 9:00 抵達\n出站：豐島園站直通影城入口 步行 2 分鐘'}]},
+{time:'09:00-15:00',icon:'🧙',title:'哈利波特影城 (4-5 小時)',stops:[
+{name:'Warner Bros. Studio Tour Tokyo',cat:'attr',high:true,lat:35.7417,lng:139.6469,time:'09:00-15:00',desc:'停留：4-5 小時｜需購票\n地址：練馬區春日町 1-1-7\n門票：成人 6,300円 / 中高生 5,200円 / 4-11歲 3,800円\n購票：必須官網提前預約 (沒有現場票)\n營業：08:30-22:00 (依場次)\n建議路線：\n1. 入口大廳 (大餐廳 Great Hall)\n2. 葛萊芬多/史萊哲林學院\n3. 鄧不利多辦公室\n4. 魔藥學教室\n5. 禁忌森林\n6. 9¾月台 (霍格華茲特快車)\n7. 對角巷 (Diagon Alley)\n8. 樓房 (出口紀念品店)\n小孩重點：魔杖體驗 (額外付費)、奶油啤酒 (700円)、可坐火車拍照\n注意：場內超大、行李必須寄存 (有寄物櫃)\n建議攜帶：水壺、輕便外套 (冷氣強)'}]},
+{time:'12:00-13:30',icon:'🍱',title:'午餐 (影城內優先)',stops:[
+{name:'Backlot Cafe (哈利波特影城內)',cat:'meal',rank:1,lat:35.7439,lng:139.6470,time:'12:00-13:30',desc:'強烈推薦｜依影城現場\n位置：影城園區中段 (對角巷之前)\n重點：英式炸魚薯條、奶油啤酒、霍格華茲主題餐\n家庭友善：高｜主題感最完整\n注意：建議避開正午尖峰 (11:30 或 13:00 較好)'},
+{name:'Frog Cafe (哈利波特影城內)',cat:'meal',rank:2,lat:35.7440,lng:139.6471,time:'12:00-13:30',desc:'推薦｜依影城現場\n位置：影城園區中段\n重點：青蛙巧克力、輕食、咖啡甜點\n家庭友善：中高｜輕食甜點適合小孩補能量'},
+{name:'池袋站周邊百貨美食樓層',cat:'meal',rank:3,lat:35.7295,lng:139.7109,time:'12:00-13:30',desc:'備案｜不用預約\n位置：西武百貨/東武百貨 美食街\n適用：若影城內太滿 回池袋再吃\n缺點：會壓縮下午寶可夢/扭蛋時間'}]},
+{time:'15:00-15:30',icon:'🚇',title:'影城 → 池袋',stops:[
+{name:'豐島園 → 池袋',cat:'transit',lat:35.7300,lng:139.7150,time:'15:00-15:30',desc:'路線：西武豐島線 豐島園→練馬→西武池袋線→池袋 (15-20分鐘, 200円)\n建議出口：池袋站 東口 (Sunshine City 方向)'}]},
+{time:'15:30-19:00',icon:'🌤️',title:'下午 池袋 Sunshine City',stops:[
+{name:'Sunshine City 池袋',cat:'attr',lat:35.7294,lng:139.7194,time:'15:30-19:00',desc:'停留：3-4 小時｜免費入內\n地址：豐島區東池袋 3-1-1\n營業：10:00-20:00 (餐廳至 22:00)\n樓層重點：\n  Alpa B1-4F 商店/餐廳\n  World Import Mart 3F 扭蛋百貨\n  專門店街 1-3F 寶可夢/動漫\n  水族館 (Sunshine Aquarium) 屋頂\n  60F 展望台\n小孩重點：寶可夢+扭蛋+水族館一站搞定'},
+{name:'Pokémon Center MEGA TOKYO',cat:'shop',high:true,lat:35.7295,lng:139.7197,time:'15:30-17:00',desc:'停留：1-1.5 小時｜免費入內\n位置：Sunshine City Alpa 2F\n營業：10:00-20:00\n重點：日本最大寶可夢中心、限定商品、超大皮卡丘合影區\n旁邊：Pikachu Sweets 可內用或外帶\n小孩重點：抽限定盒玩、限定卡牌、皮卡丘鬆餅'},
+{name:'ガシャポンのデパート 池袋總本店',cat:'shop',high:true,lat:35.7294,lng:139.7190,time:'17:00-18:30',desc:'停留：1-1.5 小時｜免費入內 (扭蛋自費)\n位置：Sunshine City World Import Mart 3F\n營業：10:00-20:00\n重點：約 3,000 台扭蛋機、世界最大扭蛋專賣店\n預算建議：每個小孩 1,000-2,000円\n小孩重點：自選喜歡的主題、開盲盒驚喜\n注意：先換 500円硬幣 (旁邊有換幣機)'},
+{name:'Tower Records 池袋店 [順路]',cat:'shop',lat:35.7311,lng:139.7103,time:'18:00-18:45',desc:'停留：30-45 分鐘｜免費入內\n位置：池袋站東口 P\'PARCO 6F\n營業：11:00-22:00\n重點：動漫流行商品\n備註：若時間不夠可跳過'}]},
+{time:'18:00-20:00',icon:'🍽️',title:'晚餐',stops:[
+{name:'牛かつ いろは 池袋',cat:'meal',rank:1,lat:35.7310,lng:139.7125,time:'18:00-20:00',desc:'推薦｜可查預約\n地址：豐島區南池袋 1-25-9\n營業：11:00-22:00\n重點：60 秒炸牛排、石燒自烤、原行程指定\n家庭友善：中｜6 人座位需注意 可能要分桌\n備註：池袋站步行 1 分鐘'},
+{name:'くら寿司 池袋東口店',cat:'meal',rank:2,lat:35.7299,lng:139.7146,time:'18:00-20:00',desc:'推薦｜可查取號/預約\n地址：豐島區東池袋 1-9-1\n營業：11:00-23:00\n重點：藏壽司、五貫扭蛋抽獎、超大電子點餐螢幕\n家庭友善：高｜小孩喜歡｜6 人用餐彈性高'},
+{name:'Sunshine City 餐廳街',cat:'meal',rank:3,lat:35.7295,lng:139.7188,time:'18:00-20:00',desc:'推薦｜不用預約\n位置：Alpa 各樓層餐廳街\n重點：多家連鎖餐廳、選擇多\n家庭友善：高｜逛完直接吃 最省體力'}]},
+{time:'20:00-21:00',icon:'🌙',title:'返回飯店 (含打包)',stops:[
+{name:'池袋 → 鶯谷',cat:'transit',lat:35.7208,lng:139.7785,time:'20:00-21:00',desc:'路線：JR山手線 池袋→鶯谷 (13分鐘,200円)\n回飯店重點：打包行李 (明天 7/29 退房)、整理伴手禮、預備迪士尼期間所需物品\n建議：洗衣服、確認明天 8:30 退房時間、收到送往迪士尼飯店的行李宅配'}]}
+]});
+</script>
+<script>
+// === Day 5 (2026/07/29 三) 兩國相撲 + 搬家迪士尼 ===
+TRIP.days.push({n:5,date:'2026-07-29',weekday:'三',title:'兩國相撲晨練 + 搬家至迪士尼飯店',color:'#38bdf8',blocks:[
+{time:'06:30-07:30',icon:'🌅',title:'早餐 (晨練日 提早)',stops:[
+{name:'飯店早餐 / 外帶',cat:'meal',rank:1,lat:35.7208,lng:139.7785,time:'06:30-07:30',desc:'推薦｜依飯店規則\n今天要趕 8:00 晨練 早點吃完\n建議：選最快的 不要慢慢吃\n若飯店早餐 7:00 才開 改外帶便利商店'},
+{name:'鶯谷便利商店',cat:'meal',rank:2,lat:35.7217,lng:139.7789,time:'06:30-07:30',desc:'推薦｜不用預約\n最省時間｜飯糰/三明治/咖啡\n可帶到車站邊走邊吃'}]},
+{time:'07:00-07:30',icon:'📦',title:'退房 / 行李宅配',stops:[
+{name:'Candeo Hotels (退房)',cat:'hotel',lat:35.7208,lng:139.7785,time:'07:00-07:30',desc:'必做\n退房作業：\n1. 飯店櫃台 check-out\n2. 行李宅配→寄送至 Hotel Okura Tokyo Bay (1500-2000円/件)\n3. 隨身只帶當日所需\n重要：迪士尼飯店行李須在 14:00 前送達\n備案：若不接受宅配 可走 Yamato 黑貓站到付\n小孩重點：先準備好換洗的迪士尼當日衣物隨身帶'}]},
+{time:'07:30-08:00',icon:'🚇',title:'鶯谷 → 兩國',stops:[
+{name:'鶯谷 → 兩國',cat:'transit',lat:35.6965,lng:139.7935,time:'07:30-08:00',desc:'路線A：JR山手線 鶯谷→秋葉原→JR總武線→兩國 (20分鐘,200円)\n路線B：鶯谷→上野→都營大江戶線→兩國 (25分鐘)\n建議：7:30 出發 7:55 抵達\n出站：兩國站西口 (相撲部屋密集區)\n注意：晨練 8:00 開始 遲到不得入場'}]},
+{time:'08:00-10:30',icon:'🤼',title:'兩國相撲晨練 (朝稽古)',stops:[
+{name:'相撲部屋晨練見學',cat:'attr',high:true,lat:35.6958,lng:139.7933,time:'08:00-10:30',desc:'需事前預約或跟隨 tour\n位置：兩國各相撲部屋\n推薦部屋：\n- 高田川部屋 (有時開放外國人見學 須郵件預約)\n- 八角部屋 (傳統老部屋)\n- 荒汐部屋 (透明窗外可觀看 不用入內)\n費用：自行預約多免費 (部屋外可能收 1000-2000円)\n參加 tour：成人 12,000-15,000円 / 小孩 6,000-8,000円\n注意事項：\n1. 必須保持絕對安靜 (神聖儀式)\n2. 不能交談、不能離席走動\n3. 禁止閃光燈/部分部屋禁攝影\n4. 須脫鞋入內/跪坐或盤腿\n5. 適合 6 歲以上 (太小坐不住)'},
+{name:'相撲博物館 (備案/順遊)',cat:'attr',lat:35.6972,lng:139.7936,time:'10:30-11:30',desc:'晨練後｜免費入場\n位置：兩國國技館 1F (兩國站旁)\n營業：平日 10:00-16:30 (六日休)\n重點：歷代橫綱化粧廻し、相撲歷史展示\n備註：若 7/29 開館 強烈建議順遊'}]},
+{time:'11:30-13:00',icon:'🥩',title:'午餐 (兩國/相撲鍋特色)',stops:[
+{name:'肉屋の台所 兩國店',cat:'meal',rank:1,lat:35.6948,lng:139.7945,time:'11:30-13:00',desc:'推薦｜建議預約\n地址：墨田區兩國 2-19-9\n營業：11:00-15:00, 17:00-23:00\n重點：和牛丼、燒肉定食、CP 值高 (午餐 1500-2500円)\n家庭友善：高｜小孩接受度高｜可坐 6 人桌\n備註：原行程指定餐廳｜兩國站步行 3 分鐘'},
+{name:'ちゃんこ霧島 (相撲鍋專門店)',cat:'meal',rank:2,lat:35.6961,lng:139.7952,time:'11:30-13:00',desc:'強烈推薦｜建議預約\n地址：墨田區兩國 2-13-7\n營業：11:30-14:00, 17:00-23:00\n重點：相撲力士同款火鍋、退役橫綱霧島開設、超大份量\n價格：午餐套餐 2000-3500円\n備註：相撲文化體驗最佳搭配'},
+{name:'兩國江戶 NOREN 美食街',cat:'meal',rank:3,lat:35.6968,lng:139.7931,time:'11:30-13:00',desc:'備案｜不用預約\n地址：墨田區橫網 1-3-20 (兩國站直結)\n營業：11:00-23:00\n重點：12 家店家集結 (天婦羅/壽司/相撲鍋/和食)\n適用：人多時候彈性高'}]},
+{time:'13:00-14:30',icon:'🚇',title:'兩國 → 舞濱 (搬家)',stops:[
+{name:'兩國 → 舞濱',cat:'transit',lat:35.6333,lng:139.8669,time:'13:00-14:30',desc:'路線A：JR總武線 兩國→秋葉原→JR京葉線→舞濱 (30-40分鐘,390円)\n路線B：JR總武線 兩國→西船橋→JR京葉線→舞濱 (35分鐘)\n建議：13:00 出發 14:00 抵達\n注意：京葉線在東京站走超遠 (步行10分鐘) 避開\n出站：舞濱站南口→迪士尼單軌電車→Bayside Station'},
+{name:'迪士尼度假區單軌電車',cat:'transit',lat:35.6342,lng:139.8869,time:'14:00-14:30',desc:'票價：成人 260円 / 小孩 130円 (單程)\n1日券：成人 660円 / 小孩 330円 (建議買)\n路線：Resort Gateway→Tokyo Disneyland→Bayside (各飯店) →Tokyo DisneySea→Resort Gateway\n往 Hotel Okura：Bayside Station 下車→接駁巴士 5 分鐘\n營運：06:00-24:00 約 4-13 分鐘一班'}]},
+{time:'14:30-16:00',icon:'🏨',title:'入住 Hotel Okura Tokyo Bay',stops:[
+{name:'Hotel Okura Tokyo Bay',cat:'hotel',high:true,lat:35.6342,lng:139.8925,time:'14:30-16:00',desc:'Day 5-7 入住\n地址：千葉縣浦安市舞濱 1-8\n交通：迪士尼單軌電車 Bayside Station + 接駁巴士 5 分鐘 (免費)\nCheck-in：15:00 (14:30 可先寄放)\n房型建議：家庭房或雙床房 x 2\n亮點：\n- 官方迪士尼夥伴飯店 (有園區優惠)\n- 早餐自助餐有米奇造型餐點\n- 大浴場、室外游泳池\n- 房間大、行李空間夠\n- 24小時免費接駁巴士到兩園區\n備註：\n1. 確認宅配行李是否已到\n2. 領取明後天迪士尼門票 (若飯店代購)\n3. 確認接駁巴士時刻表\n4. 預約明早早餐時段'}]},
+{time:'16:00-18:00',icon:'🌤️',title:'下午輕鬆 (二選一)',stops:[
+{name:'飯店泳池/大浴場放電',cat:'attr',rank:1,lat:35.6342,lng:139.8925,time:'16:00-18:00',desc:'推薦｜免費 (飯店住客)\n位置：Hotel Okura Tokyo Bay 內\n重點：今天搬家+晨練已經很累 不要再排行程\n小孩重點：泳池消耗體力 晚上好睡\n備註：明天迪士尼要 8:00 開園 必須早睡'},
+{name:'Ikspiari 購物中心',cat:'attr',rank:2,lat:35.6331,lng:139.8817,time:'16:00-18:00',desc:'備案｜免費入內\n位置：舞濱站旁 (單軌電車 1 站)\n營業：10:00-22:00\n重點：140 多家店、餐廳、迪士尼商品店、電影院\n適用：補買迪士尼相關用品 (雨衣/防曬/水壺)'}]},
+{time:'18:00-20:00',icon:'🍽️',title:'晚餐',stops:[
+{name:'Hotel Okura 餐廳 Fine Terrace',cat:'meal',rank:1,lat:35.6342,lng:139.8925,time:'18:00-20:00',desc:'推薦｜建議預約\n位置：飯店 1F\n營業：17:30-22:00\n重點：自助餐 (大人 5500円 小孩 2750円) 含和洋中\n家庭友善：高｜飯店內最方便'},
+{name:'Ikspiari 餐廳街',cat:'meal',rank:2,lat:35.6331,lng:139.8817,time:'18:00-20:00',desc:'推薦｜部分需排隊\n位置：舞濱 Ikspiari B1-4F\n推薦：Rainforest Cafe (主題餐廳)、丸亀製麺、Eggs\'n Things\n備註：搭單軌電車 5 分鐘 不算遠'},
+{name:'7-11 / 便利商店外帶回房',cat:'meal',rank:3,lat:35.6342,lng:139.8869,time:'18:00-20:00',desc:'備案｜不用預約\n位置：Hotel Okura 大廳商店 / 舞濱站便利商店\n重點：便當/泡麵/沙拉/啤酒\n家庭友善：高｜小孩可以邊吃邊看電視 最放鬆\n適用：明早 6:30 起床的最佳選擇'}]},
+{time:'20:00-22:00',icon:'🌙',title:'整理 / 早睡',stops:[
+{name:'飯店休息 (準備明日迪士尼)',cat:'hotel',lat:35.6342,lng:139.8925,time:'20:00-22:00',desc:'重要\n準備事項：\n1. 確認明日迪士尼門票 (電子票存手機/截圖)\n2. 下載 Tokyo Disney Resort App (預約 Premier/DPA)\n3. 充電：手機、行動電源、相機\n4. 準備裝備：折傘、雨衣、防曬、水壺、防蚊液、毛巾、零食\n5. 確認明早接駁巴士首班時間 (約 6:30-7:00)\n6. 預訂飯店早餐最早時段\n小孩重點：今晚務必 21:00 前洗澡睡覺'}]}
+]});
+</script>
+<script>
+// === Day 6 (2026/07/30 四) Tokyo Disneyland ===
+TRIP.days.push({n:6,date:'2026-07-30',weekday:'四',title:'東京迪士尼樂園 Tokyo Disneyland',color:'#3b82f6',blocks:[
+{time:'06:30-07:30',icon:'🌅',title:'早餐 (開園日)',stops:[
+{name:'Hotel Okura 自助早餐',cat:'meal',rank:1,lat:35.6342,lng:139.8925,time:'06:30-07:30',desc:'強烈推薦｜需房卡\n位置：飯店 1F Fine Terrace\n重點：和洋自助、米奇造型餐點\n建議：6:30 開門就去 7:30 出發\n備註：今天要 8:00 開園必須吃飽'},
+{name:'飯店便利商店 / 客房早餐',cat:'meal',rank:2,lat:35.6342,lng:139.8925,time:'06:30-07:30',desc:'備案\n重點：飯糰/三明治/麵包\n適用：來不及下樓\n缺點：吃不夠 進園後會餓'}]},
+{time:'07:30-08:00',icon:'🚌',title:'飯店 → 迪士尼樂園',stops:[
+{name:'Hotel Okura → Tokyo Disneyland',cat:'transit',lat:35.6333,lng:139.8811,time:'07:30-08:00',desc:'路線A：飯店接駁巴士→Disneyland 入口 (10分鐘,免費)\n首班：約 6:45-7:00 出發\n路線B：Bayside Station→Disney Resort Line→Disneyland Station (10分鐘)\n建議：7:30 上車 7:45 抵達\n注意：開園前 30 分鐘到 (排隊驗票)\n攜帶：門票、防曬、雨衣、水壺、行動電源、毛巾'}]},
+{time:'08:00-12:00',icon:'🎢',title:'上午 開園衝重點',stops:[
+{name:'Tokyo Disneyland (主入口)',cat:'attr',high:true,lat:35.6333,lng:139.8811,time:'08:00-12:00',desc:'地址：千葉縣浦安市舞濱 1-1\n營業：08:00-22:00 (夏季可能延長)\n門票：1 日護照 成人 7900-10900円 / 中高生 6600-9000円 / 4-11歲 4700-5600円\n開園策略：\n1. 8:00 開園後第一個衝「美女與野獸 城堡奇緣」\n2. App 預約 DPA：飛濺山、太空山、巨雷山 擇一\n3. 上午衝 4-5 個熱門\n必下載：Tokyo Disney Resort App'},
+{name:'美女與野獸 城堡奇緣',cat:'attr',high:true,lat:35.6353,lng:139.8808,time:'08:00-09:30',desc:'位置：夢幻樂園 New Fantasyland\n重點：2020 開幕、亞洲獨家、軌道車跳舞\n排隊：常 120-180 分鐘 (DPA 必買)\n適齡：全年齡｜身高無限制\n備註：開園就衝 OR DPA 預約 (1 日只能 1 次)'},
+{name:'巨雷山 Big Thunder Mountain',cat:'attr',lat:35.6325,lng:139.8800,time:'09:30-10:30',desc:'位置：西部樂園\n重點：礦山雲霄飛車、不會倒置、適合入門\n身高限制：102cm 以上\n排隊：60-120 分鐘\n建議：早上 8:30-10:00 或晚上 21:00 後'},
+{name:'太空山 Space Mountain',cat:'attr',lat:35.6342,lng:139.8825,time:'10:30-11:30',desc:'位置：明日樂園\n重點：黑暗中雲霄飛車、轉彎多\n身高限制：102cm 以上 (心臟不好不建議)\n排隊：60-100 分鐘\n備註：2027 將關閉重建 現在玩最後機會'},
+{name:'怪獸電力公司 迷藏巡遊車',cat:'attr',lat:35.6344,lng:139.8828,time:'11:00-12:00',desc:'位置：明日樂園\n重點：手電筒找毛怪、適合全家\n身高限制：無\n排隊：60-90 分鐘\n家庭友善：高｜大小都喜歡'}]},
+{time:'12:00-13:30',icon:'🍱',title:'午餐 (園內 3 選 1)',stops:[
+{name:'Queen of Hearts Banquet Hall',cat:'meal',rank:1,lat:35.6344,lng:139.8808,time:'12:00-13:30',desc:'推薦｜可預約\n位置：愛麗絲樂園區\n重點：愛麗絲主題、套餐有可愛造型、紅心皇后場景\n價格：套餐 1800-2500円\n家庭友善：高｜主題感最強\n備註：用 App 提前 1 個月可預約'},
+{name:'Plaza Pavilion Restaurant',cat:'meal',rank:2,lat:35.6342,lng:139.8803,time:'12:00-13:30',desc:'推薦｜不用預約\n位置：世界市集\n重點：自助式、選擇多 (漢堡/咖哩/義大利麵)\n價格：1200-2000円\n家庭友善：高｜彈性大'},
+{name:'Hungry Bear Restaurant',cat:'meal',rank:3,lat:35.6322,lng:139.8797,time:'12:00-13:30',desc:'推薦｜不用預約\n位置：西部樂園\n重點：日式咖哩飯、CP 值高、西部牛仔風\n價格：900-1500円\n備註：在巨雷山旁邊 順路'}]},
+{time:'13:30-17:00',icon:'🌤️',title:'下午 親子設施 + Show',stops:[
+{name:'小熊維尼獵蜜記',cat:'attr',lat:35.6350,lng:139.8811,time:'13:30-14:30',desc:'位置：夢幻樂園\n重點：軌道車穿越蜂蜜世界、無身高限制\n排隊：60-90 分鐘\n家庭友善：超高｜全家適合'},
+{name:'小飛象 Dumbo',cat:'attr',lat:35.6356,lng:139.8814,time:'14:30-15:00',desc:'位置：夢幻樂園\n重點：旋轉飛行小象、適合小小孩\n身高限制：無 (小於 7 歲須大人陪同)\n排隊：30-60 分鐘'},
+{name:'米奇魔法書店',cat:'attr',lat:35.6358,lng:139.8819,time:'15:00-15:45',desc:'位置：奇想夢幻島\n重點：3D 影像、和米奇互動\n排隊：30-60 分鐘\n家庭友善：高｜不刺激'},
+{name:'日間遊行 Disney Harmony in Color',cat:'show',high:true,lat:35.6344,lng:139.8811,time:'14:00-14:45',desc:'時段：通常 14:00-14:45｜免費 (含門票)\n路線：世界市集→廣場→探險樂園→西部樂園\n重點：40 週年限定遊行、所有主要角色出場\n卡位建議：13:00 前佔好位置 (廣場前/城堡前最佳)\n家庭友善：超高\n攜帶：野餐墊、扇子、水壺\n備註：當日節目表以 App 為準'},
+{name:'加勒比海盜',cat:'attr',lat:35.6331,lng:139.8797,time:'15:45-16:30',desc:'位置：探險樂園\n重點：船遊海盜世界、強尼戴普場景\n身高限制：無 (有暗黑場景 怕黑勿)\n排隊：30-50 分鐘 (吞吐量大)\n家庭友善：中高｜經典必玩'}]},
+{time:'15:00-16:00',icon:'🍦',title:'下午茶 / 點心',stops:[
+{name:'限定霜淇淋 / Popcorn',cat:'meal',lat:35.6342,lng:139.8812,time:'15:00-16:00',desc:'隨時｜推薦｜不用排\n重點：米奇造型冰淇淋 400円、限定口味 popcorn 500円 (有特色桶 1800-2500円)\n今夏限定：詢問當日 App\n備註：popcorn 桶可當紀念品帶回'}]},
+{time:'17:30-19:00',icon:'🍽️',title:'晚餐 (園內 3 選 1)',stops:[
+{name:'Center Street Coffee House',cat:'meal',rank:1,lat:35.6342,lng:139.8806,time:'17:30-19:00',desc:'推薦｜可預約\n位置：世界市集\n重點：洋食 (漢堡排/義大利麵)、室內冷氣強\n價格：1500-2500円\n家庭友善：高｜舒適坐下吃'},
+{name:'Restaurant Hokusai',cat:'meal',rank:2,lat:35.6342,lng:139.8806,time:'17:30-19:00',desc:'推薦｜可預約\n位置：世界市集 2F\n重點：和食套餐、天婦羅、烏龍麵\n價格：2000-3500円\n家庭友善：高｜小孩日式接受度高'},
+{name:'Plaza Restaurant',cat:'meal',rank:3,lat:35.6342,lng:139.8808,time:'17:30-19:00',desc:'備案｜不用預約\n位置：城堡前廣場附近\n重點：簡餐、漢堡、咖哩\n價格：1000-1800円'}]},
+{time:'19:30-21:00',icon:'🎆',title:'夜間 Show + 煙火',stops:[
+{name:'夜間遊行 Electrical Parade Dreamlights',cat:'show',high:true,lat:35.6344,lng:139.8811,time:'19:30-20:15',desc:'時段：通常 19:30-20:15｜免費\n路線：與日間遊行同\n重點：100 萬顆 LED 燈飾、迪士尼經典神級遊行\n卡位建議：18:30 開始佔位 (城堡前或西部樂園)\n家庭友善：超高｜必看'},
+{name:'城堡煙火 Sky Full of Colors',cat:'show',high:true,lat:35.6344,lng:139.8811,time:'20:30-20:40',desc:'時段：通常 20:30-20:40｜免費\n位置：灰姑娘城堡上空\n重點：5-10 分鐘煙火+投影 Show\n最佳位置：城堡前廣場、世界市集\n備註：天候不佳會取消'}]},
+{time:'21:00-22:00',icon:'🛍️',title:'紀念品 + 返回飯店',stops:[
+{name:'World Bazaar 商店街',cat:'shop',lat:35.6339,lng:139.8806,time:'21:00-22:00',desc:'閉園前最後採購\n位置：入口附近 室內商店街\n重點：所有迪士尼商品集中、米奇耳朵、玩偶、零食\n建議：閉園前 1 小時最熱鬧 提早來\n備註：今晚採購完 明天去海洋不用再買'},
+{name:'Disneyland → Hotel Okura',cat:'transit',lat:35.6342,lng:139.8925,time:'21:30-22:30',desc:'路線A：園區出口→飯店接駁巴士 (10分鐘,免費)\n末班：22:30-23:00\n路線B：Disneyland Station→Disney Resort Line→Bayside Station\n注意：閉園後 22:00 巴士爆滿 等待 20-30 分鐘\n建議：21:30 前先離場 OR 22:30 後再走'}]}
+]});
+</script>
+<script>
+// === Day 7 (2026/07/31 五) Tokyo DisneySea ===
+TRIP.days.push({n:7,date:'2026-07-31',weekday:'五',title:'東京迪士尼海洋 Tokyo DisneySea',color:'#a855f7',blocks:[
+{time:'06:30-07:30',icon:'🌅',title:'早餐 (開園日)',stops:[
+{name:'Hotel Okura 自助早餐',cat:'meal',rank:1,lat:35.6342,lng:139.8925,time:'06:30-07:30',desc:'強烈推薦\n位置：飯店 1F Fine Terrace\n重點：和洋自助、米奇造型\n建議：6:30 開門就去｜7:30 出發\n備註：今天連兩日迪士尼 早餐吃飽是關鍵'},
+{name:'便利商店外帶',cat:'meal',rank:2,lat:35.6342,lng:139.8925,time:'06:30-07:30',desc:'備案\n適用：小孩起床慢｜可帶到車上吃\n缺點：吃不夠 進園後會餓'}]},
+{time:'07:30-08:00',icon:'🚌',title:'飯店 → 迪士尼海洋',stops:[
+{name:'Hotel Okura → Tokyo DisneySea',cat:'transit',lat:35.6267,lng:139.8847,time:'07:30-08:00',desc:'路線A：飯店接駁巴士→DisneySea 入口 (10分鐘,免費)\n首班：約 6:45-7:00\n路線B：Bayside Station→Disney Resort Line→DisneySea Station (8分鐘)\n建議：7:30 出發 7:45 抵達\n注意：開園前 30 分鐘到才能搶 Fantasy Springs DPA\n攜帶：門票、防曬、雨衣 (飛濺類設施必備)、水壺、行動電源'}]},
+{time:'08:00-12:00',icon:'🎢',title:'上午 開園衝重點 (Fantasy Springs)',stops:[
+{name:'Tokyo DisneySea (主入口)',cat:'attr',high:true,lat:35.6267,lng:139.8847,time:'08:00-12:00',desc:'地址：千葉縣浦安市舞濱 1-13\n營業：08:00-22:00 (夏季)\n門票：1日護照 成人 7900-10900円 / 中高生 6600-9000円 / 4-11歲 4700-5600円\n開園策略：\n1. 8:00 開園馬上衝 Fantasy Springs (2024 新區 全球獨家)\n2. App 預約 DPA：Fantasy Springs 3 大設施任選\n3. 上午衝：玩具總動員瘋狂遊戲屋、印第安那瓊斯、海底兩萬哩\n全球獨家：玩具總動員、翱翔、美人魚礁湖、Fantasy Springs'},
+{name:'Fantasy Springs (2024 新區)',cat:'attr',high:true,lat:35.6289,lng:139.8850,time:'08:00-10:30',desc:'位置：園區北側 (新擴建區)\n重點：冰雪奇緣、長髮公主、小飛俠彼得潘\n3 大設施：\n1. Anna and Elsa\'s Frozen Journey\n2. Rapunzel\'s Lantern Festival\n3. Peter Pan\'s Never Land Adventure\n排隊：常 180-240 分鐘 (DPA 必買)\n建議：開園就衝 1 個 + DPA 預約 1 個\n家庭友善：超高｜全球唯一'},
+{name:'翱翔：夢幻奇航 Soaring',cat:'attr',high:true,lat:35.6269,lng:139.8861,time:'10:30-11:30',desc:'位置：地中海港灣\n重點：飛行模擬器、環遊世界\n身高限制：102cm 以上\n排隊：120-180 分鐘 (DPA 可預約)\n家庭友善：超高｜每人必玩'},
+{name:'玩具總動員瘋狂遊戲屋',cat:'attr',high:true,lat:35.6247,lng:139.8828,time:'11:00-12:00',desc:'位置：美國海濱\n重點：3D 射擊遊戲、競賽分數\n身高限制：無\n排隊：120-180 分鐘\n家庭友善：超高｜大小都愛'},
+{name:'印第安那瓊斯 / 海底兩萬哩',cat:'attr',lat:35.6247,lng:139.8861,time:'11:30-12:30',desc:'位置：失落河三角洲 / 神秘島\n印第安那瓊斯：身高 117cm 以上、刺激\n海底兩萬哩：無身高限制、潛艇探險\n排隊：60-90 分鐘\n家庭友善：中高'}]},
+{time:'12:00-13:30',icon:'🍱',title:'午餐 (園內 3 選 1)',stops:[
+{name:'Magellan\'s (高級和洋餐廳)',cat:'meal',rank:1,lat:35.6264,lng:139.8858,time:'12:00-13:30',desc:'推薦｜必預約\n位置：地中海港灣 (城堡式建築)\n重點：高級套餐、地中海主題、最美內裝\n價格：套餐 4000-6000円\n家庭友善：中高｜小孩要能坐得住\n備註：App 提前 1 個月預約｜紀念日首選'},
+{name:'Casbah Food Court (阿拉伯主題)',cat:'meal',rank:2,lat:35.6247,lng:139.8844,time:'12:00-13:30',desc:'推薦｜不用預約\n位置：阿拉伯海岸\n重點：咖哩飯、烤雞、阿拉伯主題建築\n價格：1200-2000円\n家庭友善：高｜冷氣強｜阿拉丁迷愛'},
+{name:'Cape Cod Cook-Off',cat:'meal',rank:3,lat:35.6258,lng:139.8831,time:'12:00-13:30',desc:'強烈推薦｜不用預約 (但有 show)\n位置：美國海濱 (鱈魚岬區)\n重點：漢堡、看 Duffy & Friends 小型 Show\n價格：1500-2200円\n家庭友善：超高｜小孩會瘋'}]},
+{time:'13:30-17:00',icon:'🌤️',title:'下午 經典設施 + 美人魚礁湖',stops:[
+{name:'美人魚礁湖 Mermaid Lagoon',cat:'attr',high:true,lat:35.6242,lng:139.8864,time:'13:30-15:30',desc:'位置：園區東側 室內區\n重點：全是適合低齡的小型設施 (8+ 個)\n推薦設施：\n- 旋轉海馬\n- 比目魚衝浪\n- 飛魚飛車\n- 史卡托的寄居蟹\n- 小美人魚 Show (劇場 30 分鐘)\n家庭友善：超高｜全室內冷氣強｜小小孩天堂\n備註：下午太熱時最佳避暑點'},
+{name:'驚魂古塔 Tower of Terror',cat:'attr',lat:35.6253,lng:139.8833,time:'15:30-16:30',desc:'位置：美國海濱\n重點：自由落體式恐怖屋、超刺激\n身高限制：102cm 以上 (膽小者勿)\n排隊：60-120 分鐘\n家庭友善：低｜大人/大孩專屬'},
+{name:'辛巴達傳奇之旅',cat:'attr',lat:35.6244,lng:139.8847,time:'16:00-16:30',desc:'位置：阿拉伯海岸\n重點：船遊辛巴達世界、無身高限制\n排隊：5-15 分鐘 (隱藏冷門)\n家庭友善：超高｜CP 最高'},
+{name:'地中海港灣 + 迪士尼角色船',cat:'attr',lat:35.6267,lng:139.8861,time:'16:30-17:00',desc:'位置：園區中央 主水域\n重點：威尼斯貢多拉船 (700円/人 5歲以下半價)、米拉港打卡\n備註：傍晚日落時最美 (17:00-18:30)'}]},
+{time:'15:00-16:00',icon:'🍦',title:'下午茶 (海洋限定)',stops:[
+{name:'海洋限定點心攤位',cat:'meal',lat:35.6261,lng:139.8850,time:'15:00-16:00',desc:'隨時｜推薦\n重點限定：\n- 餃子皮包 (黑色酥脆) - 米奇造型熱狗\n- Tipo Torta (鬆軟麵包夾肉) - 地中海港灣\n- Gyoza Dog\n- 海洋 popcorn 桶 (鸚鵡螺/達菲款 1800-3000円)\n家庭友善：超高｜小孩超愛拍'}]},
+{time:'17:30-19:00',icon:'🍽️',title:'晚餐 (園內 3 選 1)',stops:[
+{name:'Restaurant Sakura (和食)',cat:'meal',rank:1,lat:35.6261,lng:139.8828,time:'17:30-19:00',desc:'推薦｜可預約\n位置：美國海濱\n重點：和食定食 (天婦羅/壽司/炸雞)\n價格：1800-3000円\n家庭友善：高｜小孩愛日式'},
+{name:'Horizon Bay Restaurant',cat:'meal',rank:2,lat:35.6253,lng:139.8822,time:'17:30-19:00',desc:'推薦｜部分時段可遇角色 (character dining)\n位置：發現港\n重點：自助式 + 部分時段米奇來打招呼\n價格：2000-3500円\n家庭友善：超高｜必須 App 預約 character meal\n備註：character dining 提前 1 個月搶'},
+{name:'Zambini Brothers\' Ristorante',cat:'meal',rank:3,lat:35.6269,lng:139.8856,time:'17:30-19:00',desc:'備案｜不用預約\n位置：地中海港灣\n重點：義大利麵、Pizza、地中海風\n價格：1500-2500円'}]},
+{time:'19:30-21:00',icon:'🎆',title:'夜間 Show (海上必看)',stops:[
+{name:'Believe! Sea of Dreams (海上 Show)',cat:'show',high:true,lat:35.6267,lng:139.8861,time:'19:30-20:00',desc:'時段：通常 19:30-20:00｜免費 (含門票)\n位置：地中海港灣 (中央水域)\n重點：海洋最重要 Show、煙火+噴水+投影+船隻\n卡位建議：17:00-18:00 開始佔位 (港灣四周)\n最佳位置：米拉港正面、米拉港對岸\n攜帶：野餐墊、扇子\n家庭友善：超高｜必看'},
+{name:'夜景：火山地堡 + 米拉港燈飾',cat:'attr',lat:35.6264,lng:139.8869,time:'20:00-21:00',desc:'時段：日落後 19:00 起｜免費\n重點：火山打燈、Mira Costa 飯店金色光、港灣倒影\n最佳拍照：地中海港灣對岸高處'}]},
+{time:'21:00-22:00',icon:'🛍️',title:'紀念品 + 返回飯店',stops:[
+{name:'Emporio + Galleria Disney',cat:'shop',lat:35.6269,lng:139.8847,time:'21:00-22:00',desc:'閉園前最後採購\n位置：入口附近 地中海港灣\n重點：Duffy & Friends 限定、海洋專屬商品、玩偶\n建議：海洋商品僅海洋有 必買！\n備註：明早 8:00 退房 今晚一定要採購完'},
+{name:'DisneySea → Hotel Okura',cat:'transit',lat:35.6342,lng:139.8925,time:'21:30-22:30',desc:'路線A：園區出口→飯店接駁巴士 (10分鐘,免費)\n末班：22:30-23:00\n路線B：DisneySea Station→Disney Resort Line→Bayside Station\n注意：閉園後 22:00 巴士爆滿｜建議 21:30 提早離場\n今晚回飯店重點：整理行李｜明早 8:00 退房'}]}
+]});
+</script>
+<script>
+// === Day 8 (2026/08/01 六) 離開日 ===
+TRIP.days.push({n:8,date:'2026-08-01',weekday:'六',title:'離開日 - 舞濱 → 成田 → 桃園',color:'#ec4899',blocks:[
+{time:'07:00-08:00',icon:'🌅',title:'早餐 + 整理行李',stops:[
+{name:'Hotel Okura 自助早餐 (最後一頓)',cat:'meal',rank:1,lat:35.6342,lng:139.8925,time:'07:00-08:00',desc:'強烈推薦\n位置：飯店 1F Fine Terrace\n重點：最後一頓飯店早餐 吃飽再上路\n建議：7:00 開門就去 7:45 結束 8:00 退房\n家庭友善：高｜小孩慢慢吃'},
+{name:'客房 / 便利商店 (時間不夠)',cat:'meal',rank:2,lat:35.6342,lng:139.8925,time:'07:00-08:00',desc:'備案\n適用：行李整理慢｜想多睡一點\n備註：晚餐前都不一定有時間吃 早餐務必吃飽'}]},
+{time:'08:00-09:00',icon:'📦',title:'退房 + 行李處理',stops:[
+{name:'Hotel Okura Tokyo Bay (退房)',cat:'hotel',lat:35.6342,lng:139.8925,time:'08:00-09:00',desc:'必做\n退房作業：\n1. 飯店櫃台 check-out (確認消費明細)\n2. 行李處理選擇：\n  A. 自己帶 (人多行李多不建議)\n  B. 機場宅配：Yamato/佐川 (當日送達需早上 10:00 前 2500-3500円/件)\n  C. 計程車直送機場 (18,000-22,000円 6 人勉強塞)\n3. 確認護照/機票/錢包/手機/充電器全帶\n4. 退稅單整理 (海關需檢查)\n建議：行李宅配機場最方便'}]},
+{time:'09:00-11:00',icon:'🚇',title:'舞濱 → 東京 (寄物/採購)',stops:[
+{name:'舞濱 → 東京站',cat:'transit',lat:35.6814,lng:139.7667,time:'09:00-09:30',desc:'路線A：飯店接駁巴士→舞濱站→JR京葉線→東京站 (30分鐘,230円)\n路線B：直接從舞濱搭 N\'EX→成田 (1 班 45 分鐘)\n建議選 A：東京站可採購土產 + 寄物'},
+{name:'東京站 一番街 / GranSta',cat:'shop',high:true,lat:35.6814,lng:139.7671,time:'09:30-11:00',desc:'推薦\n位置：東京站內 (B1F GranSta、八重洲口 一番街)\n營業：08:00-22:00\n重點：\n- 東京香蕉 (東京銘菓)\n- PRESS BUTTER SAND 奶油夾心餅乾\n- 寶可夢/拉拉熊/HK 主題商店\n- 拉麵街 (一蘭/六厘舍 等 8 家)\n- 動漫角色街\n注意：機場土產較貴 在東京站買最划算\n預算：每家 1000-3000円'}]},
+{time:'11:00-12:30',icon:'🍱',title:'午餐 (東京站 / 機場)',stops:[
+{name:'東京站 拉麵街',cat:'meal',rank:1,lat:35.6797,lng:139.7671,time:'11:00-12:30',desc:'推薦｜可能排隊\n位置：東京站 八重洲口 一番街 B1\n營業：10:30-23:00\n推薦：六厘舍 (沾麵)、斑鳩、ねぎし (牛舌)\n價格：1000-1800円\n備註：排隊 30-60 分鐘 提早來'},
+{name:'東京站 GranSta 便當',cat:'meal',rank:2,lat:35.6817,lng:139.7673,time:'11:00-12:30',desc:'強烈推薦\n位置：東京站 GranSta B1F\n營業：08:00-22:00\n重點：百種日本各地名產便當、可帶上 N\'EX 吃\n推薦：崎陽軒燒賣弁當、米澤牛便當、深川飯\n價格：800-2500円\n建議：買便當帶上 N\'EX 邊吃邊到機場 省時'},
+{name:'成田機場 餐廳',cat:'meal',rank:3,lat:35.7719,lng:140.3929,time:'13:30-14:30',desc:'備案\n位置：成田機場 T1 4F/5F\n適用：東京站採購太久｜直接到機場再吃\n缺點：機場餐廳貴又擠 不建議'}]},
+{time:'12:30-14:00',icon:'🚆',title:'東京 → 成田機場',stops:[
+{name:'東京站 → 成田機場',cat:'transit',lat:35.7647,lng:140.3864,time:'12:30-14:00',desc:'路線A：JR N\'EX 成田特快 東京→成田機場 T1 (60分鐘,3250円)\n  直達、行李架大、座位舒適、訂位制\n路線B：JR山手線 東京→日暮里→京成 Skyliner→成田 (75分鐘,2580円)\n路線C：成田 Express 巴士 (90分鐘,1300円 - 最便宜但塞車風險)\n建議：N\'EX 最穩當\n注意：起飛前 3 小時抵達 (假設 17:00 起飛→14:00 抵達)'}]},
+{time:'14:00-16:30',icon:'🛫',title:'成田機場 出境流程',stops:[
+{name:'成田國際機場 T1 (出境)',cat:'air',high:true,lat:35.7647,lng:140.3864,time:'14:00-16:30',desc:'起飛前 3 小時抵達\n動線：\n1. 領取宅配行李 (Yamato/佐川櫃台 1F)\n2. 退稅 (海關櫃台 4F) - 護照+退稅單+商品\n3. Check-in (4F 各航空櫃台) - 託運行李\n4. 安檢 + 出境審查\n5. 候機室 (購買最後土產/用餐)\n重要：\n- 退稅商品須未拆封+在隨身 (海關抽查)\n- 液體 100ml 限制 (託運就沒事)\n- 行動電源不能託運 (隨身)\n- 護照效期 6 個月以上\n備註：T1 = 中華航空/長榮/星宇 (依航空公司確認)'},
+{name:'成田機場 最後採購',cat:'shop',lat:35.7647,lng:140.3864,time:'15:00-16:30',desc:'位置：T1 4F 出境大廳 + 候機室免稅店\n重點：\n- 免稅菸酒 (比市區便宜)\n- 最後土產 (Royce 巧克力、東京香蕉)\n- 寶可夢/HK 機場限定\n- 藥妝免稅櫃 (Lulun 面膜)\n備註：別在這裡買太多 行李重量超標'}]},
+{time:'17:00',icon:'✈️',title:'起飛 → 19:30 桃園',stops:[
+{name:'桃園國際機場 (抵達)',cat:'air',lat:25.0813,lng:121.2379,time:'19:30',desc:'抵達時間：約 19:30 (4 小時飛行 + 時差 -1 小時)\n動線：下機→入境審查→行李提領→海關→入境大廳\n建議交通：\n- 機場捷運→台北車站 (160元)\n- 國光客運→各縣市 (1115線到台北)\n- 高鐵接駁→桃園 HSR\n- 計程車/接送 (1500-2500元到台北)\n備註：8 天旅程結束！記得整理收據存底'}]}
+]});
+</script>
+<script>
+// === Indoor Backup 上野室內備案 ===
+TRIP.days.push({n:99,date:'2026-07-25',weekday:'備案',title:'親子室內備案 (上野周邊雨天/酷暑)',color:'#06b6d4',blocks:[
+{time:'隨時',icon:'🔬',title:'科學/自然 (小孩最愛)',stops:[
+{name:'國立科學博物館 (上野本館)',cat:'museum',high:true,lat:35.7167,lng:139.7764,time:'09:00-17:00',desc:'停留：2-3 小時｜需門票\n地址：台東區上野公園 7-20\n營業：09:00-17:00 (週五六到 20:00)｜週一休\n門票：成人 630円 / 高中以下免費\n重點：\n- 恐龍化石 (霸王龍/三角龍)\n- 360 度劇場 (額外 300円)\n- 日本館 + 地球館 (兩棟)\n- 互動科學體驗區\n家庭友善：超高｜小孩待 3 小時不嫌多\n小孩重點：恐龍區、剝製動物標本、星象儀\n備案優先級：★★★★★ (雨天/酷暑首選)\n備註：JR上野站 步行 5 分鐘'},
+{name:'恩賜上野動物園',cat:'zoo',high:true,lat:35.7169,lng:139.7719,time:'09:30-17:00',desc:'停留：3-4 小時｜需門票\n地址：台東區上野公園 9-83\n營業：09:30-17:00｜週一休\n門票：成人 600円 / 中學生 200円 / 小學以下免費\n重點：\n- 熊貓 (西園 主要看點)\n- 大象、北極熊、企鵝\n- 兒童動物園 (可摸羊)\n- 上野單軌電車\n小孩重點：熊貓 (排隊 30-60 分鐘)、企鵝、兒童觸摸區\n備案優先級：★★★★ (注意：戶外為主 雨天部分區關閉)'}]},
+{time:'隨時',icon:'📚',title:'圖書/閱讀',stops:[
+{name:'國際兒童圖書館',cat:'library',high:true,lat:35.7192,lng:139.7736,time:'09:30-17:00',desc:'停留：1-2 小時｜免費\n地址：台東區上野公園 12-49\n營業：09:30-17:00｜週一+每月第三週四休\n門票：免費入場\n重點：\n- 全日本最完整兒童書庫 40 萬冊\n- 各國語言繪本 (中英日韓)\n- 故事會 (週末 11:00/14:00)\n- 古蹟建築 (1906 年舊帝國圖書館改建)\n小孩重點：超多繪本、舒適閱讀空間、外國語言區\n備案優先級：★★★★ (適合午後休息)'}]},
+{time:'隨時',icon:'🏛️',title:'歷史/藝術',stops:[
+{name:'東京國立博物館',cat:'museum',lat:35.7189,lng:139.7767,time:'09:30-17:00',desc:'停留：2-3 小時｜需門票\n地址：台東區上野公園 13-9\n營業：09:30-17:00 (週五六到 21:00)｜週一休\n門票：成人 1000円 / 大學生 500円 / 高中以下免費\n重點：日本最大博物館 (11 萬件藏品)、武士刀、浮世繪、佛像\n  本館 + 東洋館 + 平成館\n家庭友善：中｜小孩易無聊 (適合 8 歲以上)\n備案優先級：★★★\n備註：免費英文/中文解說 App 可下載'},
+{name:'國立西洋美術館',cat:'art',lat:35.7153,lng:139.7764,time:'09:30-17:30',desc:'停留：1.5-2 小時｜需門票\n地址：台東區上野公園 7-7\n營業：09:30-17:30 (週五六到 20:00)｜週一休\n門票：成人 500円 / 大學生 250円 / 高中以下免費\n重點：世界遺產 (柯比意建築)、莫內、雷諾瓦、印象派\n  羅丹雕塑 (戶外免費)\n備案優先級：★★★'},
+{name:'東京都美術館',cat:'art',lat:35.7178,lng:139.7747,time:'09:30-17:30',desc:'停留：1.5-2 小時｜特展需門票\n地址：台東區上野公園 8-36\n營業：09:30-17:30 (特展期間到 20:00)｜週一休\n門票：常設展免費 / 特展 1500-2000円\n重點：大型國際特展常駐 (莫內/維梅爾等)、公募展、屋頂咖啡廳\n備案優先級：★★★ (看當期特展決定)'}]},
+{time:'隨時',icon:'🌳',title:'文化/在地',stops:[
+{name:'上野之森美術館',cat:'art',lat:35.7147,lng:139.7744,time:'10:00-17:00',desc:'停留：1-1.5 小時｜需門票\n地址：台東區上野公園 1-2\n營業：10:00-17:00 (特展期間延長)\n門票：依展覽 600-2000円\n重點：小型私人美術館、常有動漫/插畫特展 (吉卜力/手塚治虫)、VOCA 展\n備案優先級：★★★ (看當期特展)'},
+{name:'下町風俗資料館',cat:'museum',high:true,lat:35.7108,lng:139.7706,time:'09:30-16:30',desc:'停留：45-60 分鐘｜需門票\n地址：台東區上野公園 2-1\n營業：09:30-16:30｜週一休\n門票：成人 300円 / 小中學生 100円\n重點：復原昭和初期老東京街景、商店、長屋、銭湯\n  可實際進入老屋體驗\n小孩重點：玩老玩具區\n備案優先級：★★★★ (CP值高 不忍池畔)'}]},
+{time:'參考',icon:'☔',title:'使用建議',stops:[
+{name:'使用情境總整理',cat:'museum',lat:35.7139,lng:139.7767,time:'參考',desc:'適用情境：\n1. Day1 (7/25) 下午 14:30-17:00 若雷雨無法散步公園\n2. Day2/Day3 任何天氣突變需室內替代\n3. 任何時段小孩體力不支需冷氣休息\n\n優先順序建議：\n- 6 歲以下：科博館 > 動物園 > 兒童圖書館 > 下町風俗\n- 7-12 歲：科博館 > 動物園 > 上野之森(特展) > 國立博\n- 親子兼顧：科博館 (最穩) → 兒童圖書館 (休息) → 下町風俗\n\n時間配置：\n- 14:30-17:00 → 選 1 個大館 (科博/動物園)\n- 14:30-16:00 → 選 1 個小館 (圖書館/下町)\n- 連日下雨 → 上午科博 + 下午動物園分開排\n\n票券小技巧：\n- 高中以下幾乎都免費 (帶學生證/護照)\n- 上野文化觀光券 (1日券 1500円) 多館通用\n- 上野站「Gransta Ueno」可寄物'}]}
+]});
+</script>
+<!-- 全部資料注入完成 -->
+<script id="appLogic">
+// === 應用邏輯 (Day 3+ 注入後執行) ===
+let MAP, MARKERS=[], ROUTE=null, CURRENT_DAY=0, SELECTED_IDX=null, NOW_TICK=null;
+const TZ_OFFSET = 9; // JST
+const TODAY_OVERRIDE = null; // 測試用：'2026-07-26T10:00:00+09:00' 或 null
+
+function jstNow(){
+  if(TODAY_OVERRIDE) return new Date(TODAY_OVERRIDE);
+  const n=new Date();
+  return new Date(n.getTime()+(n.getTimezoneOffset()+TZ_OFFSET*60)*60000);
+}
+function fmtTime(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function parseTimeRange(str){
+  // "14:30-17:00" or "11:15" or "07:00-08:00"
+  const m=str.match(/(\d{1,2}):(\d{2})(?:-(\d{1,2}):(\d{2}))?/);
+  if(!m)return null;
+  return {sh:+m[1],sm:+m[2],eh:m[3]?+m[3]:+m[1],em:m[4]?+m[4]:+m[2]+30};
+}
+function findCurrentStop(){
+  const now=jstNow();
+  const dateStr=now.toISOString().slice(0,10);
+  const day=TRIP.days.find(d=>d.date===dateStr);
+  if(!day) return null;
+  const hm=now.getHours()*60+now.getMinutes();
+  let cur=null,next=null;
+  for(const b of day.blocks){
+    const t=parseTimeRange(b.time);if(!t)continue;
+    const start=t.sh*60+t.sm,end=t.eh*60+t.em;
+    if(hm>=start&&hm<=end){cur={day,block:b}}
+    else if(hm<start&&!next){next={day,block:b}}
+  }
+  return {day,cur,next,hm};
+}
+function initTabs(){
+  const el=document.getElementById('tabs');
+  el.innerHTML='';
+  const today=jstNow().toISOString().slice(0,10);
+  TRIP.days.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.className='tab'+(d.date===today?' today':'');
+    b.style.setProperty('--c',d.color);
+    b.innerHTML=`<span class="tab-num">${d.n===99?'備案':'D'+d.n}</span><span class="tab-date">${d.date.slice(5)}</span>`;
+    b.onclick=()=>selectDay(i);
+    el.appendChild(b);
+  });
+}
+function selectDay(i){
+  CURRENT_DAY=i;SELECTED_IDX=null;
+  document.querySelectorAll('.tab').forEach((t,idx)=>{
+    t.classList.toggle('active',idx===i);
+    if(idx===i)t.style.setProperty('--c',TRIP.days[i].color);
+  });
+  renderTimeline();renderMap();
+}
+function renderTimeline(){
+  const day=TRIP.days[CURRENT_DAY];
+  const tl=document.getElementById('timeline');
+  const cs=findCurrentStop();
+  const isToday=cs&&cs.day.date===day.date;
+  let html=`<div class="day-header" style="--c:${day.color}">
+    <div class="day-title"><span class="dot"></span>Day ${day.n===99?'備案':day.n} · ${day.date} (${day.weekday})</div>
+    <div class="day-sub">${day.title}</div>
+  </div>`;
+  if(isToday&&cs.next){
+    html+=`<div class="next-up show"><div class="lbl">⏰ 下一站 (${fmtTime(jstNow())})</div>
+      <div class="nm">${cs.next.block.icon} ${cs.next.block.title}</div>
+      <div class="tm">${cs.next.block.time}</div></div>`;
+  }else if(isToday&&cs.cur){
+    html+=`<div class="next-up show"><div class="lbl">📍 進行中</div>
+      <div class="nm">${cs.cur.block.icon} ${cs.cur.block.title}</div>
+      <div class="tm">${cs.cur.block.time}</div></div>`;
+  }
+  day.blocks.forEach((b,bi)=>{
+    const isCur=isToday&&cs.cur&&cs.cur.block===b;
+    html+=`<div class="block${isCur?' current':''}" style="--c:${day.color}">
+      <div class="block-head"><span class="icn">${b.icon}</span><span>${b.title}</span><span class="tm">${b.time}</span></div>`;
+    b.stops.forEach((s,si)=>{
+      const isHigh=s.high;
+      const isSel=SELECTED_IDX&&SELECTED_IDX.b===bi&&SELECTED_IDX.s===si;
+      html+=`<div class="stop${isHigh?' high':''}${isSel?' selected':''}" onclick="selectStop(${bi},${si})" style="--c:${day.color}">
+        <div class="stop-ico">${s.rank?s.rank:(ICON_MAP[s.cat]||'📍')}</div>
+        <div class="stop-body"><div class="stop-name">${s.name}</div>
+        <div class="stop-meta">${s.rank?'<span class="rank">第'+s.rank+'順位</span>':''}<span>${s.time}</span></div></div></div>`;
+    });
+    html+='</div>';
+  });
+  tl.innerHTML=html;
+  if(isToday){setTimeout(()=>{const e=tl.querySelector('.block.current');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},200);}
+  else{tl.scrollTop=0;}
+}
+function renderMap(){
+  const day=TRIP.days[CURRENT_DAY];
+  MARKERS.forEach(m=>MAP.removeLayer(m));MARKERS=[];
+  if(ROUTE){MAP.removeLayer(ROUTE);ROUTE=null;}
+  const pts=[];const cs=findCurrentStop();
+  const curStop=cs&&cs.cur?cs.cur.block:null;
+  day.blocks.forEach((b,bi)=>{
+    const isCur=curStop===b;
+    b.stops.forEach((s,si)=>{
+      pts.push([s.lat,s.lng]);
+      const cls='marker-pin'+(s.high?' high':'')+(isCur&&si===0?' now':'');
+      const ico=L.divIcon({className:'',html:`<div class="${cls}" style="--c:${day.color}"><span>${s.rank?s.rank:(s.high?'★':(ICON_MAP[s.cat]||''))}</span></div>`,iconSize:[30,30],iconAnchor:[15,30]});
+      const m=L.marker([s.lat,s.lng],{icon:ico}).addTo(MAP);
+      m.bindPopup(`<b>${s.name}</b><br><small>${b.icon} ${b.title}<br>${s.time}</small>`);
+      m.on('click',()=>{selectStop(bi,si);openModal(s,b,day);});
+      MARKERS.push(m);
+    });
+  });
+  // 路線連線 (僅連各時段第一個 stop 排除多選備案)
+  const mainPts=day.blocks.map(b=>[b.stops[0].lat,b.stops[0].lng]);
+  if(mainPts.length>1){
+    ROUTE=L.polyline(mainPts,{color:day.color,weight:3,opacity:.6,dashArray:'8,6'}).addTo(MAP);
+  }
+  if(pts.length){MAP.fitBounds(pts,{padding:[40,40],maxZoom:14});}
+}
+function selectStop(bi,si){
+  SELECTED_IDX={b:bi,s:si};
+  const day=TRIP.days[CURRENT_DAY];
+  const block=day.blocks[bi];
+  const stop=block.stops[si];
+  renderTimeline();
+  MAP.setView([stop.lat,stop.lng],15,{animate:true});
+  openModal(stop,block,day);
+}
+function openModal(s,b,d){
+  document.getElementById('mIco').textContent=s.rank?s.rank:(ICON_MAP[s.cat]||'📍');
+  document.getElementById('mIco').style.background=d.color;
+  document.getElementById('mTitle').textContent=s.name+(s.high?' ★':'');
+  document.getElementById('mSub').textContent=`${b.icon} ${b.title} · ${s.time}`;
+  document.getElementById('mBody').textContent=s.desc;
+  document.getElementById('mNavBtn').onclick=()=>{
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`,'_blank');
+  };
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal();}
+function updateNowBadge(){
+  const now=jstNow();
+  document.getElementById('nowBadge').textContent='JST '+fmtTime(now);
+  document.getElementById('nowBadge').style.display='inline-flex';
+}
+function tickNow(){updateNowBadge();const cs=findCurrentStop();if(cs&&cs.day){if(CURRENT_DAY!==TRIP.days.indexOf(cs.day)&&!sessionStorage.getItem('manualTab')){return;}renderTimeline();renderMap();}}
+function detectOffline(){
+  const note=document.createElement('div');note.className='offline-note';note.textContent='⚠️ 目前離線：地圖磚可能無法載入 (UI 與資料仍可用)';
+  if(!navigator.onLine){document.querySelector('.tabs').after(note);}
+  window.addEventListener('online',()=>{note.classList.add('hide')});
+  window.addEventListener('offline',()=>{if(!document.querySelector('.offline-note'))document.querySelector('.tabs').after(note);note.classList.remove('hide')});
+}
+function init(){
+  MAP=L.map('map',{zoomControl:true,attributionControl:true}).setView([35.71,139.77],12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
+  initTabs();
+  const today=jstNow().toISOString().slice(0,10);
+  let idx=TRIP.days.findIndex(d=>d.date===today);
+  if(idx<0){const now=jstNow();idx=now<new Date('2026-07-25')?0:TRIP.days.length-2;}
+  selectDay(idx);
+  document.getElementById('legend').style.display='flex';
+  updateNowBadge();
+  NOW_TICK=setInterval(tickNow,60000);
+  detectOffline();
+  document.getElementById('tabs').addEventListener('click',()=>sessionStorage.setItem('manualTab','1'));
+}
+window.addEventListener('load',()=>{
+  // 等待所有資料 script 注入完成
+  if(TRIP.days.length<3){
+    // 等其餘資料 script 載入 (因為注入點之後還有 Day 3-8)
+    setTimeout(init,100);
+  }else{init();}
+});
+</script>
+</body>
+</html>
