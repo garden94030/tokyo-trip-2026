@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1a1a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>東京家族行 2026 · 7/25-8/1</title>
+<title>東京親子行 2026 · 7/25-8/1</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🗼%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
@@ -94,12 +94,174 @@ main{position:relative;overflow:hidden;display:grid}
 .toast.show{display:block;animation:fadein .2s}
 .offline-note{padding:8px 12px;background:rgba(251,191,36,.1);color:#fbbf24;font-size:11px;text-align:center;border-bottom:1px solid rgba(251,191,36,.2)}
 .offline-note.hide{display:none}
+
+/* Cute family-trip theme */
+:root{
+  --sky:#e8f7ff;
+  --cream:#fff8e8;
+  --ink:#24324a;
+  --muted:#68758b;
+  --line:#e8d8bf;
+  --card:#fffdf7;
+  --coral:#ff6b6b;
+  --mint:#65d6ad;
+  --sun:#ffd166;
+  --blue:#4dabf7;
+}
+html,body{background:linear-gradient(180deg,var(--sky) 0%,#fff7df 58%,#fef2d2 100%);color:var(--ink)}
+.app{grid-template-rows:auto auto 1fr;background:linear-gradient(180deg,rgba(232,247,255,.8),rgba(255,248,232,.95))}
+header{
+  min-height:112px;
+  padding:16px 18px 18px;
+  border-bottom:0;
+  background:
+    linear-gradient(90deg,rgba(36,50,74,.72),rgba(36,50,74,.18) 58%,rgba(255,248,232,.08)),
+    url("assets/tokyo-family-hero.png") center 42%/cover no-repeat;
+  position:relative;
+  overflow:hidden;
+  align-items:flex-end;
+  border-radius:0 0 22px 22px;
+  box-shadow:0 8px 24px rgba(86,67,35,.18);
+}
+header::after{
+  content:'';
+  position:absolute;
+  inset:auto 0 0;
+  height:42px;
+  background:linear-gradient(180deg,transparent,rgba(255,248,232,.9));
+  pointer-events:none;
+}
+.title{
+  position:relative;
+  z-index:1;
+  color:#fff;
+  font-size:22px;
+  font-weight:900;
+  line-height:1.1;
+  text-shadow:0 2px 10px rgba(0,0,0,.38);
+  white-space:normal;
+}
+.title::after{
+  content:'夏日親子自由行 · Tokyo 2026';
+  display:block;
+  margin-top:5px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.03em;
+  color:#fff7cf;
+}
+.now-badge{position:relative;z-index:1;background:#22c55e;color:#fff;border:2px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(15,23,42,.22)}
+.tabs{
+  gap:7px;
+  padding:10px 10px 12px;
+  background:transparent;
+  border-bottom:0;
+}
+.tab{
+  min-width:62px;
+  padding:8px 10px;
+  background:var(--card);
+  color:var(--ink);
+  border:2px solid rgba(255,255,255,.85);
+  border-radius:16px;
+  box-shadow:0 5px 14px rgba(86,67,35,.13);
+}
+.tab .tab-num{font-size:14px;font-weight:900}
+.tab .tab-date{font-size:10px;opacity:.72;color:var(--muted)}
+.tab.active{background:var(--c);border-color:#fff;color:#fff;box-shadow:0 7px 18px color-mix(in srgb,var(--c) 48%,transparent);transform:translateY(-1px)}
+.tab.active .tab-date{color:#fff;opacity:.9}
+main{gap:10px;padding:0 10px 10px;background:transparent}
+@media(min-width:900px){main{grid-template-columns:minmax(360px,420px) 1fr}}
+@media(max-width:899px){main{grid-template-rows:39vh 1fr;padding:0 8px 8px}}
+#map{
+  border:3px solid #fff;
+  border-radius:22px;
+  overflow:hidden;
+  background:#d7f0ff;
+  box-shadow:0 10px 26px rgba(86,67,35,.18);
+}
+.timeline{
+  background:rgba(255,253,247,.92);
+  color:var(--ink);
+  border:3px solid #fff;
+  border-radius:22px;
+  padding-bottom:36px;
+  box-shadow:0 10px 26px rgba(86,67,35,.16);
+}
+@media(min-width:900px){.timeline{order:-1;border-right:3px solid #fff}}
+.day-header{
+  padding:16px 16px 8px;
+  background:linear-gradient(180deg,rgba(255,253,247,.98) 82%,rgba(255,253,247,0));
+}
+.day-title{font-size:17px;font-weight:900;color:var(--ink)}
+.day-title .dot{width:13px;height:13px;border:3px solid #fff}
+.day-sub{font-size:12px;color:var(--muted);opacity:1;font-weight:700}
+.next-up{
+  background:linear-gradient(135deg,#eafff4,#fff8d8);
+  border-left:5px solid #22c55e;
+  color:var(--ink);
+  box-shadow:0 4px 12px rgba(34,197,94,.12);
+}
+.block{
+  margin:12px 10px;
+  background:#fffdf7;
+  border:2px solid #fff;
+  border-radius:18px;
+  box-shadow:0 6px 16px rgba(86,67,35,.12);
+}
+.block-head{
+  padding:10px 12px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,#fff),#fff8e8);
+  color:var(--ink);
+  border-bottom:1px solid #f1e4cf;
+  font-weight:900;
+}
+.block-head .icn{font-size:18px}
+.block-head .tm{color:var(--muted);opacity:1;font-weight:800}
+.block.current .block-head{background:linear-gradient(90deg,#dcfce7,#fff8d8);color:#166534}
+.stop{padding:11px 12px;border-bottom:1px dashed #ecdcc5}
+.stop:hover,.stop:active{background:#fff8dc}
+.stop.selected{background:#e9f6ff;box-shadow:inset 5px 0 0 #4dabf7}
+.stop.now{background:#dcfce7;box-shadow:inset 5px 0 0 #22c55e}
+.stop-ico{
+  width:30px;
+  height:30px;
+  color:#fff;
+  font-weight:900;
+  border:3px solid #fff;
+}
+.stop-name{font-size:14px;font-weight:900;color:var(--ink)}
+.stop-meta{font-size:11px;color:var(--muted);opacity:1;font-weight:700}
+.stop-meta .rank{background:#fff0bd;color:#8a5d00;border:1px solid #ffe08a}
+.modal{background:rgba(36,50,74,.42);backdrop-filter:blur(5px)}
+.modal-card{background:#fffdf7;color:var(--ink);border:3px solid #fff;box-shadow:0 18px 42px rgba(36,50,74,.25)}
+.modal-head,.modal-actions{background:#fff8e8;border-color:#ecdcc5}
+.modal-head h3{color:var(--ink)}
+.modal-head .sub{color:var(--muted);opacity:1;font-weight:700}
+.modal-body{color:#39445a}
+.modal-close{background:#fff;color:var(--ink)}
+.btn{background:#4dabf7;border:2px solid #fff;box-shadow:0 4px 12px rgba(77,171,247,.24)}
+.btn.sec{background:#fff;color:var(--ink);border-color:#f1e4cf}
+.legend{background:rgba(255,253,247,.92);color:var(--ink);border:2px solid #fff;box-shadow:0 6px 16px rgba(86,67,35,.13)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fffdf7;color:var(--ink)}
+.leaflet-control-zoom a{background:#fffdf7 !important;color:var(--ink) !important;border:1px solid #e6d7c1 !important}
+.leaflet-control-attribution{background:rgba(255,253,247,.82) !important;color:#6b7280 !important}
+.fab{background:#ff8a5b;border:3px solid #fff;box-shadow:0 8px 20px rgba(255,138,91,.35)}
+@media(max-width:560px){
+  header{min-height:110px;padding:12px 14px 14px;border-radius:0 0 18px 18px}
+  .title{font-size:17px;max-width:100%;padding-right:96px;white-space:normal;overflow:visible;text-overflow:clip;flex-basis:100%}
+  .title::after{font-size:11px}
+  .now-badge{position:absolute;right:12px;bottom:34px;font-size:11px;padding:3px 8px}
+  .tab{min-width:58px;padding:7px 9px;border-radius:14px}
+  main{gap:8px}
+  #map,.timeline{border-radius:18px;border-width:2px}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <span class="title">🗼 東京家族行 2026/07/25-08/01</span>
+    <span class="title">🗼 東京親子行 2026/07/25-08/01</span>
     <span id="nowBadge" class="now-badge" style="display:none">--:--</span>
   </header>
   <nav class="tabs" id="tabs"></nav>
@@ -132,7 +294,7 @@ const TRIP = {
   start: '2026-07-25', end: '2026-08-01',
   days: []
 };
-const ICON_MAP = {meal:'🍽️',attr:'📍',hotel:'🏨',transit:'🚇',high:'⭐',shop:'🛍️',shrine:'⛩️',tower:'🗼',sumo:'🤼',ride:'🎢',show:'🎆',air:'✈️',luggage:'📦',museum:'🔬',zoo:'🐼',library:'📚',art:'🎨'};
+const ICON_MAP = {meal:'🍽️',attr:'📍',hotel:'🏨',transit:'🚇',high:'⭐',shop:'🛍️',shrine:'⛩️',tower:'🗼',sumo:'🤼',ride:'🎢',show:'🎆',air:'✈️',luggage:'📦',museum:'🔬',zoo:'🐼',library:'📚',art:'🎨',park:'🌳',aqua:'🐧',theme:'🎡',boat:'⛴️'};
 // 資料注入點 - 各天會 push 到 TRIP.days
 </script>
 <script>
@@ -407,8 +569,8 @@ TRIP.days.push({n:8,date:'2026-08-01',weekday:'六',title:'離開日 - 舞濱 �
 ]});
 </script>
 <script>
-// === Indoor Backup 上野室內備案 ===
-TRIP.days.push({n:99,date:'2026-07-25',weekday:'備案',title:'親子室內備案 (上野周邊雨天/酷暑)',color:'#06b6d4',blocks:[
+// === Candidate List 親子景點候選清單 ===
+TRIP.days.push({n:99,date:'2026-07-25',weekday:'候選',title:'候選清單：親子備案景點 (雨天/酷暑/彈性替換)',color:'#06b6d4',blocks:[
 {time:'隨時',icon:'🔬',title:'科學/自然 (小孩最愛)',stops:[
 {name:'國立科學博物館 (上野本館)',cat:'museum',high:true,lat:35.7167,lng:139.7764,time:'09:00-17:00',desc:'停留：2-3 小時｜需門票\n地址：台東區上野公園 7-20\n營業：09:00-17:00 (週五六到 20:00)｜週一休\n門票：成人 630円 / 高中以下免費\n重點：\n- 恐龍化石 (霸王龍/三角龍)\n- 360 度劇場 (額外 300円)\n- 日本館 + 地球館 (兩棟)\n- 互動科學體驗區\n家庭友善：超高｜小孩待 3 小時不嫌多\n小孩重點：恐龍區、剝製動物標本、星象儀\n備案優先級：★★★★★ (雨天/酷暑首選)\n備註：JR上野站 步行 5 分鐘'},
 {name:'恩賜上野動物園',cat:'zoo',high:true,lat:35.7169,lng:139.7719,time:'09:30-17:00',desc:'停留：3-4 小時｜需門票\n地址：台東區上野公園 9-83\n營業：09:30-17:00｜週一休\n門票：成人 600円 / 中學生 200円 / 小學以下免費\n重點：\n- 熊貓 (西園 主要看點)\n- 大象、北極熊、企鵝\n- 兒童動物園 (可摸羊)\n- 上野單軌電車\n小孩重點：熊貓 (排隊 30-60 分鐘)、企鵝、兒童觸摸區\n備案優先級：★★★★ (注意：戶外為主 雨天部分區關閉)'}]},
@@ -421,6 +583,29 @@ TRIP.days.push({n:99,date:'2026-07-25',weekday:'備案',title:'親子室內備�
 {time:'隨時',icon:'🌳',title:'文化/在地',stops:[
 {name:'上野之森美術館',cat:'art',lat:35.7147,lng:139.7744,time:'10:00-17:00',desc:'停留：1-1.5 小時｜需門票\n地址：台東區上野公園 1-2\n營業：10:00-17:00 (特展期間延長)\n門票：依展覽 600-2000円\n重點：小型私人美術館、常有動漫/插畫特展 (吉卜力/手塚治虫)、VOCA 展\n備案優先級：★★★ (看當期特展)'},
 {name:'下町風俗資料館',cat:'museum',high:true,lat:35.7108,lng:139.7706,time:'09:30-16:30',desc:'停留：45-60 分鐘｜需門票\n地址：台東區上野公園 2-1\n營業：09:30-16:30｜週一休\n門票：成人 300円 / 小中學生 100円\n重點：復原昭和初期老東京街景、商店、長屋、銭湯\n  可實際進入老屋體驗\n小孩重點：玩老玩具區\n備案優先級：★★★★ (CP值高 不忍池畔)'}]},
+{time:'PDF候選',icon:'🐼',title:'動物園 / 動物接觸 (PDF新增)',stops:[
+{name:'井之頭自然文化園',cat:'zoo',high:true,lat:35.7006,lng:139.5750,time:'09:30-17:00',desc:'PDF新增｜未與現有行程重複\n位置：吉祥寺 / 井之頭恩賜公園旁\n重點：小型動物園、松鼠小徑、迷你遊樂園、旋轉木馬\n適合：幼兒與低年級小孩，節奏比大型動物園輕鬆\n建議情境：若想安排吉祥寺半日或需要慢節奏親子放電\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'江戶川區自然動物園',cat:'zoo',lat:35.6719,lng:139.8610,time:'10:00-16:30',desc:'PDF新增｜未與現有行程重複\n位置：江戶川區 / 行船公園內\n重點：免費入場，可近距離看天竺鼠、羊駝等小動物\n適合：幼童、小型動物接觸，不想花太多預算時\n建議情境：雨後或半日備案，不建議從上野特地長距離移動\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'東武動物公園',cat:'zoo',lat:36.0262,lng:139.7120,time:'09:30-17:00',desc:'PDF新增｜未與現有行程重複\n位置：埼玉縣宮代町 / 東武動物公園站\n重點：動物園 + 遊樂園複合型園區，一天能同時滿足看動物與遊具\n適合：體力旺盛小孩、想把一天完整留給近郊大型園區\n建議情境：需整天替換行程；從東京都心移動時間較長\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'}]},
+{time:'PDF候選',icon:'🌳',title:'戶外放電公園 (PDF新增)',stops:[
+{name:'飛鳥山公園',cat:'park',high:true,lat:35.7505,lng:139.7385,time:'全天',desc:'PDF新增｜未與現有行程重複\n位置：王子站旁\n重點：舊火車頭、城堡遊具、長滑梯、免費短程單軌車 Ascargot\n適合：小孩放電、免費景點、半日輕鬆備案\n建議情境：上野/池袋方向行程可順路加入；夏天要避開正午\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'代代木公園 / 迷你馬公園',cat:'park',lat:35.6717,lng:139.6949,time:'全天',desc:'PDF新增｜未與現有行程重複\n位置：原宿 / 明治神宮旁\n重點：大草地、寬闊步道；PDF提到迷你馬公園可讓小孩免費騎馬或餵食（需排隊）\n適合：Day3 明治神宮後延伸，但會壓縮澀谷與東京鐵塔時間\n建議情境：若小孩想跑跳，可替代部分澀谷逛街\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'今井兒童交通公園',cat:'park',lat:35.6867,lng:139.8783,time:'09:00-16:30',desc:'PDF新增｜未與現有行程重複\n位置：江戶川區\n重點：免費騎腳踏車、Go Car，在模擬道路中學交通規則\n適合：喜歡車車的小孩、低預算戶外活動\n建議情境：距離本行程主軸較遠，適合作為包車或江戶川區半日備案\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'國營昭和紀念公園',cat:'park',lat:35.7050,lng:139.3948,time:'09:30-17:00',desc:'PDF新增｜未與現有行程重複\n位置：立川市\n重點：大面積公園、雲形跳跳床、兒童森林、大型遊具與自行車道\n適合：體力旺盛小孩、想安排整天近郊放電\n建議情境：需要整天替換行程；夏季炎熱需注意遮蔭與補水\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'}]},
+{time:'PDF候選',icon:'🐧',title:'水族館 / 室內避暑 (PDF新增)',stops:[
+{name:'墨田水族館',cat:'aqua',high:true,lat:35.7100,lng:139.8107,time:'10:00-20:00',desc:'PDF新增｜現有晴空塔行程只列 Solamachi/寶可夢，未單獨列為停留點\n位置：東京 Solamachi 5-6F\n重點：企鵝、水母、室內開放式水槽、休息區多\n適合：Day2 晴空塔下午太熱或下雨時，直接替換展望台或商場時間\n建議情境：四大兩小很適合；不需跨區，是最容易插入的 PDF 新增點\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'品川水族館 / Maxell Aqua Park Shinagawa',cat:'aqua',lat:35.6277,lng:139.7362,time:'10:00-20:00',desc:'PDF新增｜未與現有行程重複\n位置：品川站周邊\n重點：聲光科技結合海豚表演，交通方便，室內避暑強\n適合：雨天、酷暑、需要短時間高完成度室內點\n建議情境：和本行程主要區域不完全順路，適合作為半日替換\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'}]},
+{time:'PDF候選',icon:'🎡',title:'互動 / 主題樂園 (PDF新增)',stops:[
+{name:'KidZania 東京',cat:'theme',high:true,lat:35.6546,lng:139.7947,time:'需依場次',desc:'PDF新增｜未與現有行程重複\n位置：豐洲 Lalaport 內\n重點：兒童職業體驗城市，可體驗多種真實職業\n適合：學齡前到學齡兒童；需要事先預約與較完整停留時間\n建議情境：可與 teamLab/豐洲同區規劃半日到一日；不建議硬塞進現有緊湊日\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'東京樂高樂園探索中心',cat:'theme',lat:35.6279,lng:139.7754,time:'10:00-18:00',desc:'PDF新增｜未與現有行程重複\n位置：台場 DECKS Tokyo Beach 內\n重點：積木樂園、互動設施、室內遊戲空間\n適合：低年級與喜歡積木的小孩\n建議情境：台場半日備案，可與台場夜景/商場同排\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'東京 Joypolis',cat:'theme',lat:35.6288,lng:139.7752,time:'10:00-20:00',desc:'PDF新增｜未與現有行程重複\n位置：台場 DECKS Tokyo Beach 內\n重點：室內高科技主題樂園、互動感測遊戲與遊樂設施\n適合：較大孩子、喜歡遊戲和刺激設施者\n建議情境：和樂高同區；若小孩年紀偏小，樂高優先\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'teamLab Planets TOKYO',cat:'art',high:true,lat:35.6491,lng:139.7898,time:'需預約',desc:'PDF新增｜未與現有行程重複\n位置：豐洲 / 新豐洲站旁\n重點：沉浸式光影與水上藝術體驗，需脫鞋進入\n適合：親子互動、長輩也能享受的室內藝術點\n建議情境：與 KidZania/豐洲同區；需事先買票並注意衣著\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'Tokyo Dome City ASOBono!',cat:'theme',lat:35.7056,lng:139.7531,time:'10:00-18:00',desc:'PDF新增｜未與現有行程重複\n位置：東京巨蛋城\n重點：室內親子遊戲區，包含幼兒軟墊遊具與多種遊戲空間\n適合：幼兒、雨天、酷暑需要冷氣放電\n建議情境：上野/東京站方向可半日替換；比大型戶外公園省體力\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'}]},
+{time:'PDF候選',icon:'⛴️',title:'文化 / 交通體驗 / 夜景 (PDF新增)',stops:[
+{name:'隅田川水上巴士 HIMIKO',cat:'boat',lat:35.7108,lng:139.7986,time:'依船班',desc:'PDF新增｜未與現有行程重複\n位置：淺草碼頭出發，可往台場方向\n重點：造型未來感水上巴士，從河上看東京灣與城市景色\n適合：減少走路、讓小孩把移動當成體驗\n建議情境：可替代 Day2 淺草到晴空塔/台場段；需查船班\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'すみだ北齋美術館',cat:'art',lat:35.6965,lng:139.8013,time:'09:30-17:30',desc:'PDF新增｜未與現有行程重複\n位置：墨田區 / 兩國附近\n重點：浮世繪藝術、互動展示，適合靜態文化體驗\n適合：長輩與較能安靜看展的小孩\n建議情境：可接在 Day5 兩國相撲後，但會壓縮上野燒肉與搬飯店時間\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'新宿御苑',cat:'park',lat:35.6852,lng:139.7100,time:'09:00-17:30',desc:'PDF新增｜未與現有行程重複\n位置：新宿 / 新宿御苑前\n重點：日式、法式、英式庭園並存，空間遼闊，適合全家慢走\n適合：長輩、小孩放鬆、想降低購物行程比例時\n建議情境：若 Day3 不想去澀谷太久，可作為明治神宮後的綠地延伸\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'},
+{name:'台場夜景 / 彩虹大橋',cat:'attr',lat:35.6273,lng:139.7714,time:'傍晚-夜間',desc:'PDF新增｜未與現有行程重複\n位置：台場海濱公園 / DECKS / Aqua City 周邊\n重點：彩虹大橋夜景、商場、室內設施與咖啡休息點\n適合：長輩休息、小孩拍照、台場半日收尾\n建議情境：若加入台場樂高或 Joypolis，可把夜景作為同區晚間收尾\n來源：橘子貓 TTtrips 東京親子旅遊攻略 PDF'}]},
 {time:'參考',icon:'☔',title:'使用建議',stops:[
 {name:'使用情境總整理',cat:'museum',lat:35.7139,lng:139.7767,time:'參考',desc:'適用情境：\n1. Day1 (7/25) 下午 14:30-17:00 若雷雨無法散步公園\n2. Day2/Day3 任何天氣突變需室內替代\n3. 任何時段小孩體力不支需冷氣休息\n\n優先順序建議：\n- 6 歲以下：科博館 > 動物園 > 兒童圖書館 > 下町風俗\n- 7-12 歲：科博館 > 動物園 > 上野之森(特展) > 國立博\n- 親子兼顧：科博館 (最穩) → 兒童圖書館 (休息) → 下町風俗\n\n時間配置：\n- 14:30-17:00 → 選 1 個大館 (科博/動物園)\n- 14:30-16:00 → 選 1 個小館 (圖書館/下町)\n- 連日下雨 → 上午科博 + 下午動物園分開排\n\n票券小技巧：\n- 高中以下幾乎都免費 (帶學生證/護照)\n- 上野文化觀光券 (1日券 1500円) 多館通用\n- 上野站「Gransta Ueno」可寄物'}]}
 ]});
@@ -467,7 +652,7 @@ function initTabs(){
     const b=document.createElement('button');
     b.className='tab'+(d.date===today?' today':'');
     b.style.setProperty('--c',d.color);
-    b.innerHTML=`<span class="tab-num">${d.n===99?'備案':'D'+d.n}</span><span class="tab-date">${d.date.slice(5)}</span>`;
+    b.innerHTML=`<span class="tab-num">${d.n===99?'候選':'D'+d.n}</span><span class="tab-date">${d.n===99?'景點':d.date.slice(5)}</span>`;
     b.onclick=()=>selectDay(i);
     el.appendChild(b);
   });
@@ -486,7 +671,7 @@ function renderTimeline(){
   const cs=findCurrentStop();
   const isToday=cs&&cs.day.date===day.date;
   let html=`<div class="day-header" style="--c:${day.color}">
-    <div class="day-title"><span class="dot"></span>Day ${day.n===99?'備案':day.n} · ${day.date} (${day.weekday})</div>
+    <div class="day-title"><span class="dot"></span>${day.n===99?'候選清單':'Day '+day.n+' · '+day.date+' ('+day.weekday+')'}</div>
     <div class="day-sub">${day.title}</div>
   </div>`;
   if(isToday&&cs.next){
